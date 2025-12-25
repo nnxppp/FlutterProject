@@ -1,230 +1,564 @@
-import 'dart:convert';
-import 'package:example/screens/login_page.dart';
-import 'package:example/widgets/MyDrawer.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:http/http.dart' as http;
 
+import '../widgets/MyDrawer.dart';
+import 'login_page.dart';
 
-// --- Model ---
-class Sample {
-  final String id;
-  final String sampName;
-  final String sampTitle;
-  final String organism;
-  final String bioprojectId;
-  final DateTime? collectionDate;
-  final String collectedByName;
-  final String? pictureUrl;
+import '../models/sample.dart';
+import '../services/sample_service.dart';
+import '../widgets/sample_card.dart';
 
-  Sample({
-    required this.id,
-    required this.sampName,
-    required this.sampTitle,
-    required this.organism,
-    required this.bioprojectId,
-    this.collectionDate,
-    required this.collectedByName,
-    this.pictureUrl,
-  });
-
-  factory Sample.fromJson(Map<String, dynamic> json) {
-    final sampleInfo = json['sample_info'] as Map<String, dynamic>? ?? {};
-    final collector = json['collected_by'];
-
-    String cName = 'Unknown';
-    if (collector is Map) {
-      cName = collector['name'] ?? 'Unknown';
-    } else if (collector is String) {
-      cName = 'ID: ${collector.substring(0, 6)}...';
-    }
-
-    DateTime? cDate;
-    if (sampleInfo['collection_date'] != null) {
-      try {
-        cDate = DateTime.parse(sampleInfo['collection_date'].toString());
-      } catch (_) {}
-    }
-
-    String? picUrl;
-    if (sampleInfo['picture'] != null && (sampleInfo['picture'] as List).isNotEmpty) {
-      picUrl = sampleInfo['picture'][0].toString();
-    }
-
-    return Sample(
-      id: json['_id'] ?? '',
-      sampName: json['samp_name'] ?? '-',
-      sampTitle: sampleInfo['samp_title'] ?? '-',
-      organism: sampleInfo['organism'] ?? '-',
-      bioprojectId: sampleInfo['bioproject_id'] ?? '-',
-      collectionDate: cDate,
-      collectedByName: cName,
-      pictureUrl: picUrl,
-    );
-  }
-}
-
-// --- Page ---
 class SampleListPage extends StatefulWidget {
-  const SampleListPage({Key? key}) : super(key: key);
+  const SampleListPage({super.key});
 
   @override
   State<SampleListPage> createState() => _SampleListPageState();
 }
 
 class _SampleListPageState extends State<SampleListPage> {
-  List<Sample> _samples = [];
+  // Data
+  List<Sample> _allFetchedSamples = [];
+  List<Sample> _displayedSamples = [];
+  List<Map<String, String>> _collectors = [];
+
+  final Map<String, Map<String, dynamic>> _sampleDetails = {};
+
+  // State
   bool _isLoading = false;
   String? _errorMessage;
+  String _userName = 'Loading...';
+  String _userEmail = '';
 
- String userName = '';
-String userEmail = '';
+  // Filters
+  final TextEditingController _searchController = TextEditingController();
+  DateTime? _selectedStartDate;
+  DateTime? _selectedEndDate;
+  String? _selectedCollectorId = '';
 
-@override
-void initState() {
-  super.initState();
-  _loadUserInfo();
-  fetchSamples();
-}
+  // Title Filter
+  String _selectedTitle = 'All';
+  final List<String> _titles = [
+    'All',
+    'Soil',
+    'Plant',
+    'Water',
+    'Insect',
+  ];
 
-Future<void> _loadUserInfo() async {
-  final prefs = await SharedPreferences.getInstance();
-  setState(() {
-    userName = prefs.getString('user_name') ?? 'Unknown';
-    userEmail = prefs.getString('user_email') ?? 'Unknown';
-  });
-}
+  // provinces filter removed
 
+  static const _gray = Color(0xFFE2E9EB);
+  static const _green = Color(0xFF58904B);
 
+  InputDecoration _fieldDecoration(String label, {IconData? icon}) =>
+      InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: Colors.black54, fontSize: 12),
+        prefixIcon:
+            icon != null ? Icon(icon, color: Colors.black54, size: 18) : null,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide.none,
+        ),
+        fillColor: Colors.white,
+        filled: true,
+        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+        isDense: true,
+      );
 
-  Future<void> fetchSamples() async {
+  @override
+  void initState() {
+    super.initState();
+    //_searchController.addListener(_applyLocalFilters);
+    _initData();
+  }
+
+  @override
+  void dispose() {
+    _searchController.removeListener(_applyLocalFilters);
+    _searchController.dispose();
+    // organism controller removed
+    super.dispose();
+  }
+
+  Future<void> _initData() async {
+    await _loadUserProfile();
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
+    // โหลดรายชื่อ collectors (จาก service)
+    try {
+      final collectors = await SampleService.fetchCollectors(token);
+      if (mounted) setState(() => _collectors = collectors);
+    } catch (e) {
+      debugPrint('Error loading collectors: $e');
+    }
+
+    // โหลดตัวอย่างตาม filter เริ่มต้น
+    await _fetchAndApplySamples(token);
+  }
+
+  Future<void> _loadUserProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _userName = prefs.getString('user_name') ?? 'Guest';
+      _userEmail = prefs.getString('user_email') ?? '';
+    });
+  }
+
+  Future<void> _fetchAndApplySamples(String? token) async {
+    if (!mounted) return;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token');
-
-      if (token == null || token.isEmpty) {
-        setState(() {
-          _errorMessage = 'Token not found';
-          _isLoading = false;
-        });
-        return;
-      }
-
-      final uri = Uri.parse('https://mccc-api.onrender.com/samples');
-      final response = await http.get(
-        uri,
-        headers: {'Authorization': 'Bearer $token'},
+      final samples = await SampleService.fetchSamples(
+        token: token,
+        startDate: _selectedStartDate,
+        endDate: _selectedEndDate,
+        collectorId: _selectedCollectorId,
+        name: _searchController.text,
+        title: _selectedTitle,
       );
 
-      if (response.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(response.body);
+      debugPrint('Samples received: ${samples.length}');
+      if (mounted) {
         setState(() {
-          _samples = data.map((e) => Sample.fromJson(e)).toList();
+          _allFetchedSamples = samples;
         });
-      } else {
+      }
+
+      // preload full details (from /samples/:id) so we can search organism/province
+      await _preloadSampleDetails(samples, token);
+
+      if (mounted) {
         setState(() {
-          _errorMessage = 'Failed to load samples: ${response.statusCode}';
+          _applyLocalFilters();
         });
       }
     } catch (e) {
-      setState(() {
-        _errorMessage = 'Error: $e';
-      });
+      if (mounted) setState(() => _errorMessage = 'Error: $e');
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  void handleLogout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-    Navigator.pushReplacementNamed(context, '/login'); // เปลี่ยนเส้นทางไปหน้า Login
+  Future<void> _preloadSampleDetails(
+      List<Sample> samples, String? token) async {
+    for (final s in samples) {
+      final id = s.id;
+      if (id == null) continue;
+      if (_sampleDetails.containsKey(id)) continue;
+      try {
+        final dynamic detailsRaw =
+            await SampleService.fetchSampleById(id, token);
+        Map<String, dynamic>? json;
+
+        if (detailsRaw is Map<String, dynamic>) {
+          json = detailsRaw;
+        } else if (detailsRaw is Sample) {
+          try {
+            final dynamic maybe = (detailsRaw as Sample).toJson();
+            if (maybe is Map<String, dynamic>) json = maybe;
+          } catch (_) {
+            json = null;
+          }
+        }
+
+        if (json != null && json.isNotEmpty) _sampleDetails[id] = json;
+      } catch (e) {
+        debugPrint('Failed to load details for $id: $e');
+      }
+    }
+  }
+
+  void _applyLocalFilters() {
+    final q = _searchController.text.trim().toLowerCase();
+    List<Sample> temp = _allFetchedSamples;
+
+    if (q.isNotEmpty) {
+      temp = temp.where((s) {
+        try {
+          final List<String> values = [];
+
+          final name = (s.sampName ?? '');
+          final title = (s.sampTitle ?? '');
+          if (name.isNotEmpty) values.add(name);
+          if (title.isNotEmpty) values.add(title);
+
+          // prefer cached full details when available
+          final details = (s.id != null) ? _sampleDetails[s.id!] : null;
+
+          // sample_info from cached JSON only
+          final sampleInfo = details != null
+              ? (details['sample_info'] ?? details['sampleInfo'])
+                  as Map<String, dynamic>?
+              : null;
+          if (sampleInfo != null) {
+            final org = sampleInfo['organism'] ??
+                sampleInfo['Organism']; //filterหาชื่อเชื้อจุลินทรีย์
+            if (org != null) values.add(org.toString());
+          }
+
+          // environment_info from cached JSON only
+          //filterหาจังหวัดที่เก็บตัวอย่าง
+          final env = details != null
+              ? (details['environment_info'] ?? details['environmentInfo'])
+                  as Map<String, dynamic>?
+              : null;
+          if (env != null) {
+            final addr = env['address'];
+            if (addr is Map) {
+              if (addr['district'] != null)
+                values.add(addr['district'].toString());
+              if (addr['subdistrict'] != null)
+                values.add(addr['subdistrict'].toString());
+              if (addr['province'] != null)
+                values.add(addr['province'].toString());
+            }
+            if (env['env_medium'] != null)
+              values.add(env['env_medium'].toString());
+          }
+
+          return values.any((v) => v.toLowerCase().contains(q));
+        } catch (_) {
+          return false;
+        }
+      }).toList();
+    }
+
+    if (_selectedTitle != 'All') {
+      temp = temp
+          .where((s) =>
+              (s.sampTitle ?? '').toLowerCase() == _selectedTitle.toLowerCase())
+          .toList();
+    }
+
+    setState(() {
+      _displayedSamples = temp;
+    });
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _searchController.clear();
+      _selectedTitle = 'All';
+      _selectedStartDate = null;
+      _selectedEndDate = null;
+      _selectedCollectorId = '';
+      // province cleared when filter removed
+    });
+    SharedPreferences.getInstance().then((prefs) {
+      final token = prefs.getString('token');
+      _fetchAndApplySamples(token);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    bool isFiltering = _searchController.text.isNotEmpty ||
+        _selectedTitle != 'All' ||
+        _selectedStartDate != null ||
+        _selectedEndDate != null ||
+        (_selectedCollectorId != null && _selectedCollectorId!.isNotEmpty);
+
     return Scaffold(
+      backgroundColor: _gray,
       appBar: AppBar(
-        title: const Text('Sample List'),
+        backgroundColor: Colors.white,
+        toolbarHeight: 80,
         centerTitle: true,
+        title: Column(
+          children: [
+            const Text('Sample List',
+                style: TextStyle(
+                    color: Color(0xFF444444),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 22)),
+            const SizedBox(height: 4),
+          ],
+        ),
+        elevation: 2,
       ),
-     drawer: MyDrawer(
-        userName: userName,
-        userEmail: userEmail,
-        onHomeTap: () {
-          Navigator.of(context).pop(); // ปิด Drawer
-        },
-        onAddDataTap: () {
-          Navigator.of(context).pop();
-          // ไปหน้าเพิ่มข้อมูล (ถ้ามี)
-        },
-        onSettingsTap: () {
-          Navigator.of(context).pop();
-          // ไปหน้า Settings (ถ้ามี)
-        },
-        onLogoutTap: () async {
-          // 1. ล้างข้อมูล SharedPreferences
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.clear();
-
-          // 2. ปิด Drawer
-          Navigator.of(context).pop();
-
-          // 3. กลับหน้า Login
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const LoginPage()),
-          );
-        },
+      drawer: MyDrawer(
+        userName: _userName,
+        userEmail: _userEmail,
+        activePage: "Search",
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _errorMessage != null
-              ? Center(child: Text(_errorMessage!, style: const TextStyle(color: Colors.red)))
-              : _samples.isEmpty
-                  ? const Center(child: Text('No Samples Found'))
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(bottom: 80),
-                      itemCount: _samples.length,
-                      itemBuilder: (context, index) {
-                        final sample = _samples[index];
-                        return Card(
-                          margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                          child: ListTile(
-                            leading: sample.pictureUrl != null
-                                ? Image.network(sample.pictureUrl!, width: 50, height: 50, fit: BoxFit.cover)
-                                : const Icon(Icons.image, size: 40, color: Colors.grey),
-                            title: Text(sample.sampName),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Title: ${sample.sampTitle}'),
-                                Text('Organism: ${sample.organism}'),
-                                Text('Bioproject: ${sample.bioprojectId}'),
-                                Text(
-                                  'Date: ${sample.collectionDate != null ? DateFormat('dd/MM/yyyy').format(sample.collectionDate!) : '-'}',
-                                ),
-                                Text('By: ${sample.collectedByName}'),
-                              ],
-                            ),
-                            isThreeLine: true,
-                          ),
-                        );
-                      },
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 6,
+                      child: TextField(
+                        controller: _searchController,
+                        // 1. กำหนดให้ปุ่ม Enter บนคีย์บอร์ดแสดงเป็นไอคอนค้นหา (เฉพาะมือถือ)
+                        textInputAction: TextInputAction.search,
+
+                        decoration:
+                            _fieldDecoration('Search Name', icon: Icons.search),
+
+                        // 2. สั่งให้ทำงานเมื่อกด Enter
+                        onSubmitted: (value) async {
+                          final prefs = await SharedPreferences.getInstance();
+                          final token = prefs.getString('token');
+
+                          // Debug ให้เห็นว่ากด Enter แล้ว
+                          debugPrint('Enter key pressed searching for: $value');
+
+                          await _fetchAndApplySamples(token);
+                        },
+                      ),
                     ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // TODO: ไปหน้าเพิ่ม Sample
-        },
-        child: const Icon(Icons.add),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: _buildDateButton(
+                        label: 'Start Date',
+                        date: _selectedStartDate,
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _selectedStartDate ?? DateTime.now(),
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            setState(() => _selectedStartDate = picked);
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      flex: 2,
+                      child: _buildDateButton(
+                        label: 'End Date',
+                        date: _selectedEndDate,
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _selectedEndDate ?? DateTime.now(),
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            setState(() => _selectedEndDate = picked);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 6,
+                      child: InputDecorator(
+                        decoration:
+                            _fieldDecoration('Title', icon: Icons.category),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _selectedTitle,
+                            isDense: true,
+                            isExpanded: true,
+                            items: _titles
+                                .map((t) => DropdownMenuItem(
+                                    value: t,
+                                    child: Text(t,
+                                        style: const TextStyle(fontSize: 13),
+                                        overflow: TextOverflow.ellipsis)))
+                                .toList(),
+                            onChanged: (val) {
+                              setState(() => _selectedTitle = val!);
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 4,
+                      child: InputDecorator(
+                        decoration:
+                            _fieldDecoration('Collector', icon: Icons.person),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _selectedCollectorId,
+                            isDense: true,
+                            isExpanded: true,
+                            hint: const Text("All",
+                                style: TextStyle(fontSize: 13)),
+                            items: _collectors.map((c) {
+                              return DropdownMenuItem(
+                                value: c['id'],
+                                child: Text(c['name']!,
+                                    style: const TextStyle(fontSize: 13),
+                                    overflow: TextOverflow.ellipsis),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              setState(() => _selectedCollectorId = val);
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // organism and province filters removed
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 45,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      final prefs = await SharedPreferences.getInstance();
+                      final token = prefs.getString('token');
+
+                      debugPrint(
+                          'Search params -> start: $_selectedStartDate end: $_selectedEndDate collector: $_selectedCollectorId title: $_selectedTitle name: ${_searchController.text}');
+
+                      await _fetchAndApplySamples(token);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.brown,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      elevation: 2,
+                    ),
+                    icon: const Icon(Icons.search, size: 20),
+                    label: const Text(
+                      "Search Filters",
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                if (isFiltering)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 35,
+                      child: TextButton.icon(
+                        onPressed: _clearFilters,
+                        icon: const Icon(Icons.refresh,
+                            size: 16, color: Colors.red),
+                        label: const Text("Clear All Filters",
+                            style: TextStyle(color: Colors.red, fontSize: 13)),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _errorMessage != null
+                    ? Center(
+                        child: Text(_errorMessage!,
+                            style: const TextStyle(color: Colors.red)))
+                    : _displayedSamples.isEmpty
+                        ? const Center(
+                            child: Text('ไม่พบข้อมูล',
+                                style: TextStyle(
+                                    color: Colors.grey, fontSize: 16)))
+                        : ListView.builder(
+                            padding: const EdgeInsets.only(
+                                bottom: 80, left: 16, right: 16),
+                            itemCount: _displayedSamples.length,
+                            itemBuilder: (context, index) {
+                              final sample = _displayedSamples[index];
+                              return SampleCard(
+                                sample: sample,
+                                onTap: () {
+                                  debugPrint(
+                                      "-------------------------------------");
+                                  debugPrint("Sample ID: ${sample.id}");
+                                  debugPrint("By: ${sample.collectedByName}");
+                                  debugPrint("บุ๊คทำต่ออออ");
+                                  // navigate to detail/edit page
+                                },
+                              );
+                            },
+                          ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDateButton(
+      {required String label, DateTime? date, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 48,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          // เปลี่ยนสีขอบถ้ามีการเลือกวันที่แล้ว
+          border: date != null
+              ? Border.all(color: const Color(0xFF58904B)) // สีเขียว _green
+              : Border.all(color: Colors.transparent), // หรือสีเทาอ่อนๆ
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // 2. แสดงชื่อ Label (เช่น Start, End)
+            Text(
+              label,
+              style: const TextStyle(fontSize: 10, color: Colors.grey),
+            ),
+            const SizedBox(height: 2),
+
+            // 3. เงื่อนไขการแสดงผล: ถ้ามีวันที่โชว์วันที่, ถ้าไม่มีโชว์ไอคอน
+            if (date != null)
+              Text(
+                DateFormat('dd/MM/yyyy').format(date), // ปรับ format ตามชอบ
+                style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF58904B),
+                    fontWeight: FontWeight.bold),
+              )
+            else
+              const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(IconData icon, String text, Color iconColor) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2.0),
+      child: Row(
+        children: [
+          Icon(icon, size: 14, color: iconColor),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 12, color: Colors.grey[800]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }

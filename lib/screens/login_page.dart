@@ -1,13 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:example/screens/home_page.dart';
+import 'package:example/screens/register_page.dart';
 import 'package:example/screens/sample_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-
-// Import หน้ารายการข้อมูล (SampleListScreen)
-// ตรวจสอบว่าชื่อไฟล์ตรงกับที่มีอยู่ในโฟลเดอร์ screens
-import 'sample_list_screen.dart'; 
+import 'forgot_password_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key}); // ใช้ super.key
@@ -47,12 +46,14 @@ class _LoginPageState extends State<LoginPage> {
       });
 
       print('Connecting to: $uri');
-      
-      final response = await http.post(
-        uri,
-        headers: {'Content-Type': 'application/json'},
-        body: body,
-      ).timeout(const Duration(seconds: 30));
+
+      final response = await http
+          .post(
+            uri,
+            headers: {'Content-Type': 'application/json'},
+            body: body,
+          )
+          .timeout(const Duration(seconds: 30));
 
       print('Response Status: ${response.statusCode}');
 
@@ -64,22 +65,24 @@ class _LoginPageState extends State<LoginPage> {
         // --- Login สำเร็จ ---
         final token = data['token'];
         final name = data['name'];
-        final email = data['email']; 
+        final email = data['email'];
 
         if (token != null) {
           // บันทึก Token
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setString('auth_token', token);
+          await prefs.setString('token', token);
           await prefs.setString('user_name', name ?? _emailController.text);
-          await prefs.setString('user_email', email ?? _emailController.text); // <--- เพิ่มตรงนี้
+          await prefs.setString(
+              'user_email', email ?? _emailController.text); // <--- เพิ่มตรงนี้
           await prefs.setBool('logged_in', true);
 
           print("Login Success. Navigating...");
+          print("✅ บันทึก Token เรียบร้อยแล้ว: $token");
 
           if (mounted) {
             // *** แก้ไขจุดนี้: ไปหน้า SampleListScreen แทน ***
             Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (context) => const SampleListPage()),
+              MaterialPageRoute(builder: (context) => const HomePage()),
             );
           }
         } else {
@@ -94,9 +97,9 @@ class _LoginPageState extends State<LoginPage> {
         final msg = data['message'] ?? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
         _showErrorDialog('$msg (${response.statusCode})');
       }
-
     } on TimeoutException {
-      _showErrorDialog('หมดเวลาเชื่อมต่อ (เซิร์ฟเวอร์อาจกำลังตื่น กรุณาลองใหม่)');
+      _showErrorDialog(
+          'หมดเวลาเชื่อมต่อ (เซิร์ฟเวอร์อาจกำลังตื่น กรุณาลองใหม่)');
     } catch (e) {
       print('Login Error: $e');
       _showErrorDialog('เกิดข้อผิดพลาด: $e');
@@ -136,7 +139,8 @@ class _LoginPageState extends State<LoginPage> {
             constraints: const BoxConstraints(maxWidth: 400),
             child: Card(
               elevation: 4,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
               child: Padding(
                 padding: const EdgeInsets.all(32.0),
                 child: Form(
@@ -145,11 +149,16 @@ class _LoginPageState extends State<LoginPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       // Logo หรือ Icon
-                      const Icon(Icons.science, size: 80, color: Colors.teal),
+                      Image.asset(
+                        'assets/mccc.png', // 👈 ใส่ path ให้ตรงกับที่ตั้งไว้
+                        fit: BoxFit.contain, // จัดวางรูปให้สวยงาม
+                      ),
+
                       const SizedBox(height: 24),
                       const Text(
                         'MCCC Login',
-                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 24, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 32),
 
@@ -163,8 +172,10 @@ class _LoginPageState extends State<LoginPage> {
                           border: OutlineInputBorder(),
                         ),
                         validator: (value) {
-                          if (value == null || value.isEmpty) return 'กรุณากรอกอีเมล';
-                          if (!value.contains('@')) return 'รูปแบบอีเมลไม่ถูกต้อง';
+                          if (value == null || value.isEmpty)
+                            return 'กรุณากรอกอีเมล';
+                          if (!value.contains('@'))
+                            return 'รูปแบบอีเมลไม่ถูกต้อง';
                           return null;
                         },
                       ),
@@ -178,19 +189,39 @@ class _LoginPageState extends State<LoginPage> {
                           labelText: 'Password',
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
-                            icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
-                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                            icon: Icon(_obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility),
+                            onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword),
                           ),
                           border: const OutlineInputBorder(),
                         ),
                         validator: (value) {
-                          if (value == null || value.isEmpty) return 'กรุณากรอกรหัสผ่าน';
+                          if (value == null || value.isEmpty)
+                            return 'กรุณากรอกรหัสผ่าน';
                           return null;
                         },
                         onFieldSubmitted: (_) => _performLogin(),
                       ),
                       const SizedBox(height: 24),
+                      Align(
+                        alignment: Alignment.center,
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      const ForgotPasswordPage()),
+                            );
+                          },
+                          child: const Text('ลืมรหัสผ่าน?',
+                              style: TextStyle(color: Colors.teal)),
+                        ),
+                      ),
 
+                      const SizedBox(height: 16),
                       // --- Login Button ---
                       SizedBox(
                         width: double.infinity,
@@ -206,11 +237,32 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           child: _isLoading
                               ? const SizedBox(
-                                  width: 24, height: 24,
-                                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                      color: Colors.white, strokeWidth: 2),
                                 )
-                              : const Text('เข้าสู่ระบบ', style: TextStyle(fontSize: 16)),
+                              : const Text('เข้าสู่ระบบ',
+                                  style: TextStyle(fontSize: 16)),
                         ),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text('ยังไม่มีบัญชี? '),
+                          TextButton(
+                            onPressed: () {
+                              // กดแล้วไปหน้า Register
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => const RegisterPage()),
+                              );
+                            },
+                            child: const Text('สมัครสมาชิก'),
+                          ),
+                        ],
                       ),
                     ],
                   ),

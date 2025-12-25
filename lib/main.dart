@@ -3634,6 +3634,7 @@
 
 
 import 'package:example/providers/sample_provider.dart';
+import 'package:example/screens/home_page.dart';
 import 'package:example/screens/sample_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -3671,7 +3672,7 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.teal,
         useMaterial3: true,
       ),
-      home: isLoggedIn ? SampleListPage() : const LoginPage(),
+      home: isLoggedIn ? HomePage() : const LoginPage(),
     );
   }
 }
