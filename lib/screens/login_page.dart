@@ -70,7 +70,8 @@ class _LoginPageState extends State<LoginPage> {
         if (token != null) {
           // บันทึก Token
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setString('token', token);
+          await prefs.setString('auth_token', token); // ✅ เปลี่ยนเป็น auth_token
+
           await prefs.setString('user_name', name ?? _emailController.text);
           await prefs.setString(
               'user_email', email ?? _emailController.text); // <--- เพิ่มตรงนี้

@@ -3,6 +3,7 @@
 // import 'dart:io';
 
 // import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart' as esc;
+// import 'package:example/providers/showSample_providers.dart';
 // import 'package:flutter/material.dart';
 // import 'package:flutter/services.dart'; // สำหรับโหลดฟอนต์ TTF และ SystemSound
 // import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,6 +17,7 @@
 // import 'package:permission_handler/permission_handler.dart';
 // // +++ added for ESC/POS over Bluetooth +++
 // import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
+// import 'package:provider/provider.dart';
 // import 'package:qr/qr.dart' as qr;
 // import 'package:qr_flutter/qr_flutter.dart';
 // import 'package:shared_preferences/shared_preferences.dart';
@@ -886,25 +888,22 @@
 //     });
 //   }
 
-
-// Future<void> _deleteSample() async {
-//   final prefs = await SharedPreferences.getInstance();
-//   final token = prefs.getString('auth_token');
-//   final sampleId = _viewSampId; // หรือใช้ _viewSampName ถ้า API รองรับ
-//   if (sampleId == null) return;
-//   final resp = await http.delete(
-//     Uri.parse('https://mccc-api.onrender.com/samples/$sampleId'),
-//     headers: {
-//       'Authorization': 'Bearer $token',
-//     },
-//   );
-//   if (resp.statusCode == 200) {
-//     _showTransientOk('ลบตัวอย่างสำเร็จ');
-//     Navigator.of(context).pop(); // กลับหน้ารายการ
-//   } else {
-//     _showTransientError('เกิดข้อผิดพลาดในการลบ');
+//   Future<void> _deleteSample() async {
+//     final prefs = await SharedPreferences.getInstance();
+//     final token = prefs.getString('auth_token');
+//     final sampleId = _viewSampId; // หรือใช้ _viewSampName ถ้า API รองรับ
+//     if (sampleId == null) return;
+//     final resp = await http.delete(
+//       Uri.parse('https://mccc-api.onrender.com/samples/$sampleId'),
+//       headers: {'Authorization': 'Bearer $token'},
+//     );
+//     if (resp.statusCode == 200) {
+//       _showTransientOk('ลบตัวอย่างสำเร็จ');
+//       Navigator.of(context).pop(); // กลับหน้ารายการ
+//     } else {
+//       _showTransientError('เกิดข้อผิดพลาดในการลบ');
+//     }
 //   }
-// }
 
 //   // เมื่อกดปุ่ม Save (ในโหมดแก้ไข)
 //   Future<void> _saveEdits() async {
@@ -1299,43 +1298,50 @@
 //                 ? Row(
 //                     children: [
 //                       Expanded(
-//           child: ElevatedButton.icon(
-//             icon: const Icon(Icons.delete),
-//             label: const Text('ลบ'),
-//             style: ElevatedButton.styleFrom(
-//               backgroundColor: Colors.red,
-//               foregroundColor: Colors.white,
-//               padding: const EdgeInsets.symmetric(vertical: 12),
-//             ),
-//             onPressed: isFormEnabled
-//                 ? () async {
-//                     final confirm = await showDialog<bool>(
-//                       context: context,
-//                       builder: (context) => AlertDialog(
-//                         title: const Text('ยืนยันการลบ'),
-//                         content: const Text('คุณต้องการลบตัวอย่างนี้จริงหรือไม่?'),
-//                         actions: [
-//                           TextButton(
-//                             child: const Text('ยกเลิก'),
-//                             onPressed: () => Navigator.of(context).pop(false),
+//                         child: ElevatedButton.icon(
+//                           icon: const Icon(Icons.delete),
+//                           label: const Text('ลบ'),
+//                           style: ElevatedButton.styleFrom(
+//                             backgroundColor: Colors.red,
+//                             foregroundColor: Colors.white,
+//                             padding: const EdgeInsets.symmetric(vertical: 12),
 //                           ),
-//                           TextButton(
-//                             child: const Text('ลบ', style: TextStyle(color: Colors.red)),
-//                             onPressed: () => Navigator.of(context).pop(true),
-//                           ),
-//                         ],
+//                           onPressed: isFormEnabled
+//                               ? () async {
+//                                   final confirm = await showDialog<bool>(
+//                                     context: context,
+//                                     builder: (context) => AlertDialog(
+//                                       title: const Text('ยืนยันการลบ'),
+//                                       content: const Text(
+//                                         'คุณต้องการลบตัวอย่างนี้จริงหรือไม่?',
+//                                       ),
+//                                       actions: [
+//                                         TextButton(
+//                                           child: const Text('ยกเลิก'),
+//                                           onPressed: () =>
+//                                               Navigator.of(context).pop(false),
+//                                         ),
+//                                         TextButton(
+//                                           child: const Text(
+//                                             'ลบ',
+//                                             style: TextStyle(color: Colors.red),
+//                                           ),
+//                                           onPressed: () =>
+//                                               Navigator.of(context).pop(true),
+//                                         ),
+//                                       ],
+//                                     ),
+//                                   );
+//                                   if (confirm == true) {
+//                                     // TODO: เรียก API ลบ sample โดยใช้ _sampleId
+//                                     // ตัวอย่าง:
+//                                     await _deleteSample();
+//                                   }
+//                                 }
+//                               : null,
+//                         ),
 //                       ),
-//                     );
-//                     if (confirm == true) {
-//                       // TODO: เรียก API ลบ sample โดยใช้ _sampleId
-//                       // ตัวอย่าง:
-//                       await _deleteSample();
-//                     }
-//                   }
-//                 : null,
-//           ),
-//         ),
-//         const SizedBox(width: 12),
+//                       const SizedBox(width: 12),
 //                       Expanded(
 //                         child: OutlinedButton.icon(
 //                           onPressed: isFormEnabled ? _saveEdits : null,
@@ -2566,15 +2572,26 @@
 
 // void main() async {
 //   WidgetsFlutterBinding.ensureInitialized();
+
 //   final prefs = await SharedPreferences.getInstance();
 //   final hasLaunched = prefs.getBool('has_launched') ?? false;
 //   bool loggedIn = prefs.getBool('logged_in') ?? false;
+
 //   if (!hasLaunched) {
 //     await prefs.setBool('has_launched', true);
 //     loggedIn = false;
 //     await prefs.setBool('logged_in', false);
 //   }
-//   runApp(McccApp(initialLoggedIn: loggedIn)); // renamed root widget
+
+//   runApp(
+//     MultiProvider(
+//       providers: [
+//         ChangeNotifierProvider(create: (_) => SampleProvider()),
+//         // เพิ่ม provider อื่น ๆ ถ้ามี
+//       ],
+//       child: McccApp(initialLoggedIn: loggedIn),
+//     ),
+//   );
 // }
 
 // class McccApp extends StatelessWidget {
@@ -3632,26 +3649,25 @@
 //   }
 // }
 
-
 import 'package:example/providers/sample_provider.dart';
+import 'package:example/providers/showSample_providers.dart';
 import 'package:example/screens/home_page.dart';
-import 'package:example/screens/sample_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:example/screens/login_page.dart';
 import 'package:provider/provider.dart';
 
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   final prefs = await SharedPreferences.getInstance();
   final token = prefs.getString('auth_token');
-  
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => SampleProvider()),
+        ChangeNotifierProvider(create: (_) => ShowsampleProviders()),
       ],
       child: MyApp(isLoggedIn: token != null && token.isNotEmpty),
     ),
@@ -3660,7 +3676,7 @@ void main() async {
 
 class MyApp extends StatelessWidget {
   final bool isLoggedIn;
-  
+
   const MyApp({super.key, required this.isLoggedIn});
 
   @override
@@ -3676,4 +3692,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-

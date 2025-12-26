@@ -46,12 +46,26 @@ class SampleProvider extends ChangeNotifier {
     await fetchSamples();
   }
 
+  // ----------------------------
   // 1. ดึงรายชื่อ Collector
+  // ----------------------------
   Future<void> fetchCollectors() async {
+    _loading = true;
+    _errorMessage = null;
+    notifyListeners();
+
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token');
-      
+      final token = prefs.getString('token');
+
+      // เช็ค token
+      if (token == null || token.isEmpty) {
+        _errorMessage = 'Token not found. Please login first.';
+        _loading = false;
+        notifyListeners();
+        return;
+      }
+
       final response = await http.get(
         Uri.parse('https://mccc-api.onrender.com/users'),
         headers: {'Authorization': 'Bearer $token'},
@@ -64,14 +78,22 @@ class SampleProvider extends ChangeNotifier {
           'name': e['name'].toString(),
         }).toList();
         _collectors.insert(0, {'id': '', 'name': 'All Collectors'});
-        notifyListeners();
+      } else if (response.statusCode == 401) {
+        _errorMessage = 'Unauthorized. Please login again.';
+      } else {
+        _errorMessage = 'Failed to fetch collectors: ${response.statusCode}';
       }
     } catch (e) {
-      print("Error fetching collectors: $e");
+      _errorMessage = 'Error fetching collectors: $e';
+    } finally {
+      _loading = false;
+      notifyListeners();
     }
   }
 
-  // 2. ดึงข้อมูล (Server Filter: Date & Collector)
+  // ----------------------------
+  // 2. ดึงข้อมูล Sample
+  // ----------------------------
   Future<void> fetchSamples() async {
     _loading = true;
     _errorMessage = null;
@@ -79,7 +101,15 @@ class SampleProvider extends ChangeNotifier {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token');
+      final token = prefs.getString('token');
+
+      // เช็ค token
+      if (token == null || token.isEmpty) {
+        _errorMessage = 'Token not found. Please login first.';
+        _loading = false;
+        notifyListeners();
+        return;
+      }
 
       Map<String, String> queryParams = {};
       
@@ -107,21 +137,23 @@ class SampleProvider extends ChangeNotifier {
       if (response.statusCode == 200) {
         final List<dynamic> data = jsonDecode(response.body);
         _allSamples = data.map((e) => Sample.fromJson(e)).toList();
-        
-        // เมื่อได้ข้อมูลมาแล้ว กรองต่อด้วย Name และ Title (Client-Side)
         _applyLocalFilters(); 
+      } else if (response.statusCode == 401) {
+        _errorMessage = 'Unauthorized. Please login again.';
       } else {
-        _errorMessage = 'Failed: ${response.statusCode}';
+        _errorMessage = 'Failed to fetch samples: ${response.statusCode}';
       }
     } catch (e) {
-      _errorMessage = 'Error: $e';
+      _errorMessage = 'Error fetching samples: $e';
     } finally {
       _loading = false;
       notifyListeners();
     }
   }
 
+  // ----------------------------
   // 3. กรองข้อมูลในเครื่อง (Name & Title)
+  // ----------------------------
   void _applyLocalFilters() {
     List<Sample> temp = _allSamples;
 
@@ -132,7 +164,7 @@ class SampleProvider extends ChangeNotifier {
       ).toList();
     }
 
-    // (ใหม่) กรอง Title
+    // กรอง Title
     if (_selectedTitle != null && _selectedTitle != 'All') {
       temp = temp.where((s) => 
         s.sampTitle.toLowerCase() == _selectedTitle!.toLowerCase()
@@ -142,29 +174,30 @@ class SampleProvider extends ChangeNotifier {
     _filteredSamples = temp;
   }
 
-  // --- Setter Methods ---
-
+  // ----------------------------
+  // Setter Methods
+  // ----------------------------
   void setSearchName(String query) {
     _searchName = query;
-    _applyLocalFilters(); // กรองเลย ไม่ต้องโหลดใหม่
+    _applyLocalFilters();
     notifyListeners();
   }
 
   void setTitle(String? title) {
     _selectedTitle = title;
-    _applyLocalFilters(); // กรองเลย ไม่ต้องโหลดใหม่
+    _applyLocalFilters();
     notifyListeners();
   }
 
   void setCollector(String? id) {
     _selectedCollectorId = id;
-    fetchSamples(); // โหลดใหม่จาก Server
+    fetchSamples();
   }
 
   void setDateRange(DateTime? start, DateTime? end) {
     _selectedStartDate = start;
     _selectedEndDate = end;
-    fetchSamples(); // โหลดใหม่จาก Server
+    fetchSamples();
   }
 
   void clearFilters() {
@@ -173,7 +206,7 @@ class SampleProvider extends ChangeNotifier {
     _selectedStartDate = null;
     _selectedEndDate = null;
     _selectedCollectorId = '';
-    fetchSamples(); // รีเซ็ตและโหลดใหม่
+    fetchSamples();
   }
   
   String formatThaiDate(DateTime? date) {

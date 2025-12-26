@@ -1,9 +1,9 @@
+import 'package:example/screens/mainShow.dart' show MainShowPage;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../widgets/MyDrawer.dart';
-import 'login_page.dart';
 
 import '../models/sample.dart';
 import '../services/sample_service.dart';
@@ -85,7 +85,7 @@ class _SampleListPageState extends State<SampleListPage> {
   Future<void> _initData() async {
     await _loadUserProfile();
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('token');
+    final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
 
     // โหลดรายชื่อ collectors (จาก service)
     try {
@@ -252,7 +252,8 @@ class _SampleListPageState extends State<SampleListPage> {
       // province cleared when filter removed
     });
     SharedPreferences.getInstance().then((prefs) {
-      final token = prefs.getString('token');
+      final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
+
       _fetchAndApplySamples(token);
     });
   }
@@ -309,7 +310,8 @@ class _SampleListPageState extends State<SampleListPage> {
                         // 2. สั่งให้ทำงานเมื่อกด Enter
                         onSubmitted: (value) async {
                           final prefs = await SharedPreferences.getInstance();
-                          final token = prefs.getString('token');
+                          final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
+
 
                           // Debug ให้เห็นว่ากด Enter แล้ว
                           debugPrint('Enter key pressed searching for: $value');
@@ -424,7 +426,8 @@ class _SampleListPageState extends State<SampleListPage> {
                   child: ElevatedButton.icon(
                     onPressed: () async {
                       final prefs = await SharedPreferences.getInstance();
-                      final token = prefs.getString('token');
+                      final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
+
 
                       debugPrint(
                           'Search params -> start: $_selectedStartDate end: $_selectedEndDate collector: $_selectedCollectorId title: $_selectedTitle name: ${_searchController.text}');
@@ -486,12 +489,13 @@ class _SampleListPageState extends State<SampleListPage> {
                               return SampleCard(
                                 sample: sample,
                                 onTap: () {
-                                  debugPrint(
-                                      "-------------------------------------");
-                                  debugPrint("Sample ID: ${sample.id}");
-                                  debugPrint("By: ${sample.collectedByName}");
-                                  debugPrint("บุ๊คทำต่ออออ");
-                                  // navigate to detail/edit page
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => MainShowPage(
+                                          sampName: '${sample.sampName}'),
+                                    ),
+                                  );
                                 },
                               );
                             },
