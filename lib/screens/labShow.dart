@@ -3,7 +3,7 @@ import 'package:example/models/labSample.dart';
 
 class LabInfoDisplay extends StatelessWidget {
   final LabSample lab;
-  final VoidCallback onEdit; // ⭐ เพิ่ม
+  final VoidCallback onEdit;
 
   const LabInfoDisplay({
     super.key,
@@ -23,9 +23,11 @@ class LabInfoDisplay extends StatelessWidget {
     };
 
     return Card(
-      elevation: 5,
-      color: const Color(0xFFF7F3EF),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      elevation: 4,
+      color: const Color(0xFFF1F8E9), // 🌿 เขียวอ่อน
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
       margin: const EdgeInsets.only(top: 20),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 26),
@@ -35,25 +37,23 @@ class LabInfoDisplay extends StatelessWidget {
             /// ---------- Header ----------
             Row(
               children: [
-                const Icon(Icons.science, color: Color(0xFF6D4C41)),
+                const Icon(Icons.science, color: Color(0xFF2E7D32)),
                 const SizedBox(width: 10),
                 const Text(
                   "Laboratory Results",
                   style: TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF6D4C41),
+                    color: Color(0xFF2E7D32),
                   ),
                 ),
                 const Spacer(),
-
                 IconButton(
                   icon: const Icon(Icons.edit),
-                  color: Colors.brown,
+                  color: const Color(0xFF2E7D32),
                   tooltip: "Edit Lab Data",
-                  onPressed: onEdit, 
+                  onPressed: onEdit,
                 ),
-
               ],
             ),
             const SizedBox(height: 22),
@@ -71,9 +71,7 @@ class LabInfoDisplay extends StatelessWidget {
               const SizedBox(height: 28),
               _sectionTitle("Microbial Analysis"),
               const SizedBox(height: 14),
-              ...lab.microbeAnalysis
-                  .map((m) => _microbeCard(m))
-                  .toList(),
+              ...lab.microbeAnalysis.map(_microbeCard).toList(),
             ],
           ],
         ),
@@ -87,7 +85,7 @@ class LabInfoDisplay extends StatelessWidget {
       style: const TextStyle(
         fontSize: 17,
         fontWeight: FontWeight.w700,
-        color: Color(0xFF5D4037),
+        color: Color(0xFF388E3C), // 🌿 เขียวกลาง
       ),
     );
   }
@@ -103,7 +101,7 @@ class LabInfoDisplay extends StatelessWidget {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF8D6E63),
+              color: Color(0xFF558B2F),
             ),
           ),
           const SizedBox(height: 4),
@@ -111,12 +109,12 @@ class LabInfoDisplay extends StatelessWidget {
             value,
             style: const TextStyle(
               fontSize: 15,
-              color: Color(0xFF3E2723),
+              color: Color(0xFF1B5E20),
               height: 1.4,
             ),
           ),
           const SizedBox(height: 10),
-          Divider(height: 1, color: Colors.brown.shade100),
+          Divider(height: 1, color: Color(0xFFC8E6C9)),
         ],
       ),
     );
@@ -129,7 +127,7 @@ class LabInfoDisplay extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.brown.shade100),
+        border: Border.all(color: const Color(0xFFC8E6C9)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +137,7 @@ class LabInfoDisplay extends StatelessWidget {
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF4E342E),
+              color: Color(0xFF2E7D32),
             ),
           ),
           const SizedBox(height: 6),
@@ -147,7 +145,7 @@ class LabInfoDisplay extends StatelessWidget {
             microbe['results_summary'] ?? "",
             style: const TextStyle(
               fontSize: 14,
-              color: Color(0xFF5D4037),
+              color: Color(0xFF33691E),
               height: 1.4,
             ),
           ),
@@ -157,7 +155,7 @@ class LabInfoDisplay extends StatelessWidget {
               microbe['data_file_url']!,
               style: const TextStyle(
                 fontSize: 12,
-                color: Colors.blueGrey,
+                color: Color(0xFF689F38),
               ),
             ),
           ],

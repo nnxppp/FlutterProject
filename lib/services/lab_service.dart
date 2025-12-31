@@ -1,43 +1,32 @@
-
-
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:example/models/labSample.dart';
+import 'package:flutter/foundation.dart';
 
 class LabService {
-  final String baseUrl;
-  final String token;
+  static const String baseUrl = 'https://mccc-api.onrender.com';
 
-  LabService({required this.baseUrl, required this.token});
+  static Future<void> updateLabBySampleName({
+    required String sampleName,
+    required Map<String, dynamic> labResult,
+    required String token,
+  }) async {
+    final uri = Uri.parse('$baseUrl/samples/name/$sampleName');
 
-  /// GET /samples/name/:name/lab
-  Future<LabSample?> getLab(String sampleName) async {
-    final res = await http.get(
-      Uri.parse('$baseUrl/samples/name/$sampleName/lab'),
-      headers: {
-        'Authorization': 'Bearer $token',
-      },
-    );
+    debugPrint('PUT LAB -> $uri');
 
-    if (res.statusCode == 200) {
-      return LabSample.fromJson(jsonDecode(res.body));
-    }
-    return null;
-  }
-
-  /// PUT /samples/name/:name/lab
-  Future<bool> saveLab(String sampleName, LabSample lab) async {
-    if (!lab.hasData) return false;
-
-    final res = await http.put(
-      Uri.parse('$baseUrl/samples/name/$sampleName/lab'),
+    final resp = await http.put(
+      uri,
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
       },
-      body: jsonEncode(lab.toJson()),
+      body: jsonEncode({
+        "lab_result": labResult, 
+      }),
     );
 
-    return res.statusCode == 200;
+    if (resp.statusCode != 200) {
+      throw Exception('Update lab failed: ${resp.statusCode}');
+    }
   }
 }

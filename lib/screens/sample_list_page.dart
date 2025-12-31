@@ -48,15 +48,20 @@ class _SampleListPageState extends State<SampleListPage> {
 
   // provinces filter removed
 
-  static const _gray = Color(0xFFE2E9EB);
-  static const _green = Color(0xFF58904B);
+  static const _gray = Color(0xFFE8F3EE);
+  static const _green = Color(0xFF006A4E);
+  static const Color kBgGreen = Color(0xFFF4F9F4);
+  static const Color kPrimaryGreen = Color(0xFF006A4E);
+  static const Color kSoftGreen = Color(0xFF4CAF8E);
+
+
 
   InputDecoration _fieldDecoration(String label, {IconData? icon}) =>
       InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.black54, fontSize: 12),
+        labelStyle: const TextStyle(color: Color(0xFF006A4E), fontSize: 12),
         prefixIcon:
-            icon != null ? Icon(icon, color: Colors.black54, size: 18) : null,
+            icon != null ? Icon(icon, color: Color(0xFF006A4E), size: 18) : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide.none,
@@ -267,7 +272,7 @@ class _SampleListPageState extends State<SampleListPage> {
         (_selectedCollectorId != null && _selectedCollectorId!.isNotEmpty);
 
     return Scaffold(
-      backgroundColor: _gray,
+      backgroundColor: kBgGreen,
       appBar: AppBar(
         backgroundColor: Colors.white,
         toolbarHeight: 80,
@@ -276,7 +281,7 @@ class _SampleListPageState extends State<SampleListPage> {
           children: [
             const Text('Sample List',
                 style: TextStyle(
-                    color: Color(0xFF444444),
+                    color: Color(0xFF006A4E),
                     fontWeight: FontWeight.bold,
                     fontSize: 22)),
             const SizedBox(height: 4),
@@ -435,7 +440,7 @@ class _SampleListPageState extends State<SampleListPage> {
                       await _fetchAndApplySamples(token);
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.brown,
+                      backgroundColor: kPrimaryGreen,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -458,10 +463,9 @@ class _SampleListPageState extends State<SampleListPage> {
                       height: 35,
                       child: TextButton.icon(
                         onPressed: _clearFilters,
-                        icon: const Icon(Icons.refresh,
-                            size: 16, color: Colors.red),
+                        icon: const Icon(Icons.refresh, size: 16, color: Color(0xFF006A4E)),
                         label: const Text("Clear All Filters",
-                            style: TextStyle(color: Colors.red, fontSize: 13)),
+                            style: TextStyle(color: Color(0xFF006A4E), fontSize: 13)),
                       ),
                     ),
                   ),
@@ -517,7 +521,7 @@ class _SampleListPageState extends State<SampleListPage> {
           borderRadius: BorderRadius.circular(8),
           // เปลี่ยนสีขอบถ้ามีการเลือกวันที่แล้ว
           border: date != null
-              ? Border.all(color: const Color(0xFF58904B)) // สีเขียว _green
+              ? Border.all(color: kPrimaryGreen) // สีเขียว _green
               : Border.all(color: Colors.transparent), // หรือสีเทาอ่อนๆ
         ),
         child: Column(
@@ -536,11 +540,11 @@ class _SampleListPageState extends State<SampleListPage> {
                 DateFormat('dd/MM/yyyy').format(date), // ปรับ format ตามชอบ
                 style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF58904B),
+                    color: Color(0xFF004D40),
                     fontWeight: FontWeight.bold),
               )
             else
-              const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+              const Icon(Icons.calendar_today, size: 16, color: Color(0xFF4CAF8E)),
           ],
         ),
       ),
@@ -567,3 +571,4 @@ class _SampleListPageState extends State<SampleListPage> {
     );
   }
 }
+  
