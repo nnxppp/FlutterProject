@@ -10,11 +10,15 @@ class ForgotPasswordPage extends StatefulWidget {
 }
 
 class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
+  // === THEME CONFIG ===
+  static const Color kPrimaryGreen = Color(0xFF006A4E); // เขียวเข้ม
+  static const Color kSoftGreen    = Color(0xFFF4F9F4); // เขียวอ่อน
+
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   bool _isLoading = false;
 
-  // --- ฟังก์ชันส่งคำขอรีเซ็ต (ปรับปรุงจากโค้ดของคุณ) ---
+  // --- ฟังก์ชันส่งคำขอรีเซ็ต ---
   Future<void> _sendResetRequest() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -45,7 +49,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         await showDialog(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('ส่งคำขอสำเร็จ', style: TextStyle(color: Colors.green)),
+            title: const Text('ส่งคำขอสำเร็จ', style: TextStyle(color: kPrimaryGreen)),
             content: const Text('กรุณาตรวจสอบอีเมลของคุณเพื่อตั้งรหัสผ่านใหม่'),
             actions: [
               TextButton(
@@ -53,7 +57,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   Navigator.of(ctx).pop(); // ปิด Dialog
                   Navigator.of(context).pop(); // กลับไปหน้า Login
                 },
-                child: const Text('ตกลง'),
+                child: const Text('ตกลง', style: TextStyle(color: kPrimaryGreen)),
               ),
             ],
           ),
@@ -81,7 +85,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red : Colors.green,
+        backgroundColor: isError ? Colors.red : kPrimaryGreen, // ใช้สีธีมถ้าสำเร็จ
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
@@ -89,9 +94,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: kSoftGreen, // 1. พื้นหลังเขียวอ่อน
       appBar: AppBar(
-        title: const Text('ลืมรหัสผ่าน'),
+        title: const Text('ลืมรหัสผ่าน', style: TextStyle(color: Colors.white)),
         centerTitle: true,
+        backgroundColor: kPrimaryGreen, // 2. AppBar เขียวเข้ม
+        iconTheme: const IconThemeData(color: Colors.white), // ลูกศรย้อนกลับสีขาว
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -103,12 +111,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.lock_reset, size: 80, color: Colors.teal),
+                  const Icon(Icons.lock_reset, size: 80, color: kPrimaryGreen), // 3. ไอคอนหลัก
                   const SizedBox(height: 20),
                   const Text(
                     'รีเซ็ตรหัสผ่าน',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 24, 
+                      fontWeight: FontWeight.bold,
+                      color: kPrimaryGreen // 4. สีหัวข้อ
+                    ),
                   ),
                   const SizedBox(height: 10),
                   const Text(
@@ -122,10 +134,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
+                    cursorColor: kPrimaryGreen,
                     decoration: const InputDecoration(
                       labelText: 'อีเมล',
-                      prefixIcon: Icon(Icons.email_outlined),
+                      labelStyle: TextStyle(color: Colors.grey),
+                      floatingLabelStyle: TextStyle(color: kPrimaryGreen), // สีLabelตอนกด
+                      prefixIcon: Icon(Icons.email_outlined, color: kPrimaryGreen), // ไอคอนเขียว
                       border: OutlineInputBorder(),
+                      focusedBorder: OutlineInputBorder( // ขอบตอนกด
+                         borderSide: BorderSide(color: kPrimaryGreen, width: 2),
+                      ),
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) return 'กรุณากรอกอีเมล';
@@ -141,7 +159,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _sendResetRequest,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.teal,
+                        backgroundColor: kPrimaryGreen, // 5. ปุ่มสีเขียว
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),

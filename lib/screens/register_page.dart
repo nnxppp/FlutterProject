@@ -10,6 +10,10 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
+  // === THEME CONFIG ===
+  static const Color kPrimaryGreen = Color(0xFF006A4E); // เขียวเข้ม
+  static const Color kSoftGreen    = Color(0xFFF4F9F4); // เขียวอ่อน (พื้นหลัง)
+
   final _formKey = GlobalKey<FormState>();
 
   // Controllers สำหรับรับค่าจากฟอร์ม
@@ -17,15 +21,13 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  bool _isLoading = false; // สถานะโหลด
-  bool _obscurePassword = true; // สถานะซ่อนรหัสผ่าน
+  bool _isLoading = false; 
+  bool _obscurePassword = true; 
 
-  // --- ฟังก์ชันลงทะเบียน (ปรับปรุงจากโค้ดของคุณ) ---
+  // --- ฟังก์ชันลงทะเบียน ---
   Future<void> _sendRegisterRequest() async {
-    // 1. ตรวจสอบความถูกต้องของฟอร์ม
     if (!_formKey.currentState!.validate()) return;
 
-    // ปิดคีย์บอร์ด
     FocusScope.of(context).unfocus();
 
     setState(() {
@@ -86,12 +88,12 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  // Helper: แสดง SnackBar (แถบแจ้งเตือนด้านล่าง)
+  // Helper: แสดง SnackBar
   void _showSnackBar(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red : Colors.green,
+        backgroundColor: isError ? Colors.red : kPrimaryGreen, // ใช้สีธีมเมื่อสำเร็จ
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -102,12 +104,12 @@ class _RegisterPageState extends State<RegisterPage> {
     return showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(title, style: TextStyle(color: isSuccess ? Colors.green : Colors.red)),
+        title: Text(title, style: TextStyle(color: isSuccess ? kPrimaryGreen : Colors.red)),
         content: Text(content),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('ตกลง'),
+            child: const Text('ตกลง', style: TextStyle(color: kPrimaryGreen)),
           ),
         ],
       ),
@@ -117,9 +119,12 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: kSoftGreen, // 1. พื้นหลังเขียวอ่อน
       appBar: AppBar(
-        title: const Text('ลงทะเบียนสมาชิก'),
+        title: const Text('ลงทะเบียนสมาชิก', style: TextStyle(color: Colors.white)),
         centerTitle: true,
+        backgroundColor: kPrimaryGreen, // 2. AppBar เขียวเข้ม
+        iconTheme: const IconThemeData(color: Colors.white), // ลูกศรย้อนกลับสีขาว
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -129,22 +134,32 @@ class _RegisterPageState extends State<RegisterPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.person_add_alt_1, size: 80, color: Colors.teal),
+                const Icon(Icons.person_add_alt_1, size: 80, color: kPrimaryGreen), // 3. ไอคอนหลัก
                 const SizedBox(height: 20),
                 const Text(
                   'สร้างบัญชีใหม่',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 24, 
+                    fontWeight: FontWeight.bold,
+                    color: kPrimaryGreen // 4. สีหัวข้อ
+                  ),
                 ),
                 const SizedBox(height: 30),
 
                 // --- 1. ช่องกรอกชื่อ ---
                 TextFormField(
                   controller: _nameController,
+                  cursorColor: kPrimaryGreen,
                   decoration: const InputDecoration(
                     labelText: 'ชื่อ-นามสกุล',
-                    prefixIcon: Icon(Icons.person_outline),
+                    labelStyle: TextStyle(color: Colors.grey),
+                    floatingLabelStyle: TextStyle(color: kPrimaryGreen), // สีตอนกดพิมพ์
+                    prefixIcon: Icon(Icons.person_outline, color: kPrimaryGreen), // ไอคอนเขียว
                     border: OutlineInputBorder(),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: kPrimaryGreen, width: 2), // เส้นขอบตอนพิมพ์
+                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) return 'กรุณากรอกชื่อ';
@@ -157,10 +172,16 @@ class _RegisterPageState extends State<RegisterPage> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  cursorColor: kPrimaryGreen,
                   decoration: const InputDecoration(
                     labelText: 'อีเมล',
-                    prefixIcon: Icon(Icons.email_outlined),
+                    labelStyle: TextStyle(color: Colors.grey),
+                    floatingLabelStyle: TextStyle(color: kPrimaryGreen),
+                    prefixIcon: Icon(Icons.email_outlined, color: kPrimaryGreen),
                     border: OutlineInputBorder(),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: kPrimaryGreen, width: 2),
+                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) return 'กรุณากรอกอีเมล';
@@ -174,12 +195,21 @@ class _RegisterPageState extends State<RegisterPage> {
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
+                  cursorColor: kPrimaryGreen,
                   decoration: InputDecoration(
                     labelText: 'รหัสผ่าน',
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    labelStyle: const TextStyle(color: Colors.grey),
+                    floatingLabelStyle: const TextStyle(color: kPrimaryGreen),
+                    prefixIcon: const Icon(Icons.lock_outline, color: kPrimaryGreen),
                     border: const OutlineInputBorder(),
+                    focusedBorder: const OutlineInputBorder(
+                      borderSide: BorderSide(color: kPrimaryGreen, width: 2),
+                    ),
                     suffixIcon: IconButton(
-                      icon: Icon(_obscurePassword ? Icons.visibility_off : Icons.visibility),
+                      icon: Icon(
+                        _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                        color: kPrimaryGreen, // ตาเขียว
+                      ),
                       onPressed: () {
                         setState(() {
                           _obscurePassword = !_obscurePassword;
@@ -201,7 +231,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _sendRegisterRequest,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.teal,
+                      backgroundColor: kPrimaryGreen, // 5. ปุ่มสีเขียว
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -226,7 +256,13 @@ class _RegisterPageState extends State<RegisterPage> {
                       onPressed: () {
                         Navigator.pop(context); // กลับไปหน้า Login
                       },
-                      child: const Text('เข้าสู่ระบบ'),
+                      child: const Text(
+                        'เข้าสู่ระบบ',
+                        style: TextStyle(
+                          color: kPrimaryGreen, // 6. ลิงก์สีเขียว
+                          fontWeight: FontWeight.bold
+                        ),
+                      ),
                     ),
                   ],
                 ),

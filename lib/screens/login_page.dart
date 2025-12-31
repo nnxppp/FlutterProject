@@ -2,20 +2,23 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:example/screens/home_page.dart';
 import 'package:example/screens/register_page.dart';
-import 'package:example/screens/sample_list_page.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'forgot_password_page.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key}); // ใช้ super.key
+  const LoginPage({super.key});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
+  // === THEME CONFIG (ชุดสีเดียวกับหน้า Home) ===
+  static const Color kPrimaryGreen = Color(0xFF006A4E);
+  static const Color kSoftGreen    = Color(0xFFF4F9F4);
+  
   final _formKey = GlobalKey<FormState>();
 
   // Controllers
@@ -26,10 +29,7 @@ class _LoginPageState extends State<LoginPage> {
   bool _obscurePassword = true;
 
   Future<void> _performLogin() async {
-    // 1. ตรวจสอบฟอร์ม
     if (!_formKey.currentState!.validate()) return;
-
-    // ปิดคีย์บอร์ด
     FocusScope.of(context).unfocus();
 
     setState(() {
@@ -37,9 +37,7 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      // URL API
       final uri = Uri.parse('https://mccc-api.onrender.com/login');
-
       final body = jsonEncode({
         'email': _emailController.text.trim(),
         'password': _passwordController.text.trim(),
@@ -55,33 +53,23 @@ class _LoginPageState extends State<LoginPage> {
           )
           .timeout(const Duration(seconds: 30));
 
-      print('Response Status: ${response.statusCode}');
-
       if (!mounted) return;
 
       final data = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-        // --- Login สำเร็จ ---
         final token = data['token'];
         final name = data['name'];
         final email = data['email'];
 
         if (token != null) {
-          // บันทึก Token
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setString('auth_token', token); // ✅ เปลี่ยนเป็น auth_token
-
+          await prefs.setString('auth_token', token);
           await prefs.setString('user_name', name ?? _emailController.text);
-          await prefs.setString(
-              'user_email', email ?? _emailController.text); // <--- เพิ่มตรงนี้
+          await prefs.setString('user_email', email ?? _emailController.text);
           await prefs.setBool('logged_in', true);
 
-          print("Login Success. Navigating...");
-          print("✅ บันทึก Token เรียบร้อยแล้ว: $token");
-
           if (mounted) {
-            // *** แก้ไขจุดนี้: ไปหน้า SampleListScreen แทน ***
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(builder: (context) => const HomePage()),
             );
@@ -90,17 +78,14 @@ class _LoginPageState extends State<LoginPage> {
           _showErrorDialog('เข้าระบบสำเร็จแต่ไม่ได้รับ Token');
         }
       } else if (response.statusCode == 403) {
-        // ติดสถานะ Pending/Rejected
         final msg = data['message'] ?? 'บัญชีของคุณยังไม่ได้รับอนุมัติ';
         _showErrorDialog(msg, isWarning: true);
       } else {
-        // รหัสผิด หรือ User ไม่พบ
         final msg = data['message'] ?? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
         _showErrorDialog('$msg (${response.statusCode})');
       }
     } on TimeoutException {
-      _showErrorDialog(
-          'หมดเวลาเชื่อมต่อ (เซิร์ฟเวอร์อาจกำลังตื่น กรุณาลองใหม่)');
+      _showErrorDialog('หมดเวลาเชื่อมต่อ (เซิร์ฟเวอร์อาจกำลังตื่น กรุณาลองใหม่)');
     } catch (e) {
       print('Login Error: $e');
       _showErrorDialog('เกิดข้อผิดพลาด: $e');
@@ -117,12 +102,13 @@ class _LoginPageState extends State<LoginPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(isWarning ? 'แจ้งเตือนสถานะบัญชี' : 'เข้าสู่ระบบไม่สำเร็จ'),
+        title: Text(isWarning ? 'แจ้งเตือนสถานะบัญชี' : 'เข้าสู่ระบบไม่สำเร็จ',
+            style: const TextStyle(color: kPrimaryGreen)), // สีหัวข้อ
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('ตกลง'),
+            child: const Text('ตกลง', style: TextStyle(color: kPrimaryGreen)), // สีปุ่ม
           )
         ],
       ),
@@ -132,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: kSoftGreen, // 1. พื้นหลังเขียวอ่อน
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
@@ -140,8 +126,7 @@ class _LoginPageState extends State<LoginPage> {
             constraints: const BoxConstraints(maxWidth: 400),
             child: Card(
               elevation: 4,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               child: Padding(
                 padding: const EdgeInsets.all(32.0),
                 child: Form(
@@ -149,17 +134,20 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Logo หรือ Icon
                       Image.asset(
-                        'assets/mccc.png', // 👈 ใส่ path ให้ตรงกับที่ตั้งไว้
-                        fit: BoxFit.contain, // จัดวางรูปให้สวยงาม
+                        'assets/mccc.png', 
+                        fit: BoxFit.contain,
+                        height: 100, // กำหนดความสูงกันรูปใหญ่เกิน
                       ),
 
                       const SizedBox(height: 24),
                       const Text(
                         'MCCC Login',
                         style: TextStyle(
-                            fontSize: 24, fontWeight: FontWeight.bold),
+                            fontSize: 24, 
+                            fontWeight: FontWeight.bold,
+                            color: kPrimaryGreen // 2. สีข้อความหัวเรื่อง
+                        ),
                       ),
                       const SizedBox(height: 32),
 
@@ -169,14 +157,19 @@ class _LoginPageState extends State<LoginPage> {
                         keyboardType: TextInputType.emailAddress,
                         decoration: const InputDecoration(
                           labelText: 'Email',
-                          prefixIcon: Icon(Icons.email_outlined),
+                          labelStyle: TextStyle(color: Colors.grey),
+                          // เมื่อกดพิมพ์ (Focus) ให้เปลี่ยนสี Label เป็นเขียว
+                          floatingLabelStyle: TextStyle(color: kPrimaryGreen), 
+                          prefixIcon: Icon(Icons.email_outlined, color: kPrimaryGreen), // 3. ไอคอนเขียว
                           border: OutlineInputBorder(),
+                          // เส้นขอบตอนกดพิมพ์เป็นสีเขียว
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: kPrimaryGreen, width: 2),
+                          ),
                         ),
                         validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'กรุณากรอกอีเมล';
-                          if (!value.contains('@'))
-                            return 'รูปแบบอีเมลไม่ถูกต้อง';
+                          if (value == null || value.isEmpty) return 'กรุณากรอกอีเมล';
+                          if (!value.contains('@')) return 'รูปแบบอีเมลไม่ถูกต้อง';
                           return null;
                         },
                       ),
@@ -188,37 +181,40 @@ class _LoginPageState extends State<LoginPage> {
                         obscureText: _obscurePassword,
                         decoration: InputDecoration(
                           labelText: 'Password',
-                          prefixIcon: const Icon(Icons.lock_outline),
+                          labelStyle: const TextStyle(color: Colors.grey),
+                          floatingLabelStyle: const TextStyle(color: kPrimaryGreen),
+                          prefixIcon: const Icon(Icons.lock_outline, color: kPrimaryGreen), // 3. ไอคอนเขียว
                           suffixIcon: IconButton(
-                            icon: Icon(_obscurePassword
-                                ? Icons.visibility_off
-                                : Icons.visibility),
-                            onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword),
+                            icon: Icon(
+                              _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                              color: kPrimaryGreen, // ไอคอนตาเขียว
+                            ),
+                            onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                           ),
                           border: const OutlineInputBorder(),
+                          focusedBorder: const OutlineInputBorder(
+                            borderSide: BorderSide(color: kPrimaryGreen, width: 2),
+                          ),
                         ),
                         validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'กรุณากรอกรหัสผ่าน';
+                          if (value == null || value.isEmpty) return 'กรุณากรอกรหัสผ่าน';
                           return null;
                         },
                         onFieldSubmitted: (_) => _performLogin(),
                       ),
                       const SizedBox(height: 24),
+                      
                       Align(
                         alignment: Alignment.center,
                         child: TextButton(
                           onPressed: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                  builder: (context) =>
-                                      const ForgotPasswordPage()),
+                              MaterialPageRoute(builder: (context) => const ForgotPasswordPage()),
                             );
                           },
                           child: const Text('ลืมรหัสผ่าน?',
-                              style: TextStyle(color: Colors.teal)),
+                              style: TextStyle(color: kPrimaryGreen)), // 4. สีลิงก์เขียว
                         ),
                       ),
 
@@ -230,7 +226,7 @@ class _LoginPageState extends State<LoginPage> {
                         child: ElevatedButton(
                           onPressed: _isLoading ? null : _performLogin,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.teal,
+                            backgroundColor: kPrimaryGreen, // 5. ปุ่มพื้นหลังเขียวเข้ม
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
@@ -254,14 +250,13 @@ class _LoginPageState extends State<LoginPage> {
                           const Text('ยังไม่มีบัญชี? '),
                           TextButton(
                             onPressed: () {
-                              // กดแล้วไปหน้า Register
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(
-                                    builder: (context) => const RegisterPage()),
+                                MaterialPageRoute(builder: (context) => const RegisterPage()),
                               );
                             },
-                            child: const Text('สมัครสมาชิก'),
+                            child: const Text('สมัครสมาชิก', 
+                              style: TextStyle(color: kPrimaryGreen, fontWeight: FontWeight.bold)), // 6. สมัครสมาชิกสีเขียว
                           ),
                         ],
                       ),

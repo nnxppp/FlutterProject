@@ -240,7 +240,7 @@ class _ScanQrcodePageState extends State<ScanQrcodePage> with WidgetsBindingObse
     }
   }
 
-  @override
+@override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Web QR Scanner')),
@@ -249,34 +249,50 @@ class _ScanQrcodePageState extends State<ScanQrcodePage> with WidgetsBindingObse
         children: [
           Column(
             children: [
+              // --- ส่วนกล้อง (แก้ไขตรงนี้) ---
               Expanded(
                 flex: 3,
-                child: Container(
-                  margin: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.blueAccent, width: 4),
-                    borderRadius: BorderRadius.circular(12),
-                    color: Colors.black, // ใส่สีดำรอไว้ กันจอ Error กระพริบ
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: _isCameraRunning 
-                      ? MobileScanner(
-                          controller: controller,
-                          onDetect: (capture) {
-                            if (_isFetching) return;
-                            for (final barcode in capture.barcodes) {
-                              if (barcode.rawValue != null) {
-                                _fetchAndNavigate(barcode.rawValue!);
-                                break;
-                              }
-                            }
-                          },
-                        )
-                      : const Center(child: Text("กำลังเตรียมกล้อง...", style: TextStyle(color: Colors.white))),
+                child: Center( // 1. ใช้ Center เพื่อไม่ให้ยืดเต็มจอ
+                  child: AspectRatio( // 2. บังคับเป็นสี่เหลี่ยมจัตุรัส (1:1)
+                    aspectRatio: 1.0, 
+                    child: Container(
+                      margin: const EdgeInsets.all(50), // 3. เพิ่ม Margin เพื่อให้กรอบเล็กลง/แคบลง (ปรับตัวเลขนี้ได้)
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.blueAccent, width: 4),
+                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.black,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: _isCameraRunning
+                            ? MobileScanner(
+                                controller: controller,
+                                // กำหนด scanWindow ให้ตรงกับขนาด Widget (Optional: ช่วยให้โฟกัสแม่นขึ้น)
+                                scanWindow: Rect.fromCenter(
+                                  center: Offset.zero,
+                                  width: 200, 
+                                  height: 200,
+                                ),
+                                onDetect: (capture) {
+                                  if (_isFetching) return;
+                                  for (final barcode in capture.barcodes) {
+                                    if (barcode.rawValue != null) {
+                                      _fetchAndNavigate(barcode.rawValue!);
+                                      break;
+                                    }
+                                  }
+                                },
+                              )
+                            : const Center(
+                                child: Text("กำลังเตรียมกล้อง...",
+                                    style: TextStyle(color: Colors.white))),
+                      ),
+                    ),
                   ),
                 ),
               ),
+              
+              // --- ส่วนแสดงผลลัพธ์ (เหมือนเดิม) ---
               Expanded(
                 flex: 1,
                 child: Container(
@@ -312,7 +328,7 @@ class _ScanQrcodePageState extends State<ScanQrcodePage> with WidgetsBindingObse
             ],
           ),
 
-          // --- Overlay Loading (รูปแบบเดิม ไม่มีหมุนๆ) ---
+          // --- Overlay Loading (เหมือนเดิม) ---
           if (_showLoading)
             Container(
               color: Colors.black54,
@@ -343,7 +359,6 @@ class _ScanQrcodePageState extends State<ScanQrcodePage> with WidgetsBindingObse
       ),
     );
   }
-
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);

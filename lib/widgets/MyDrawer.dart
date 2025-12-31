@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Import หน้าต่างๆ
+// Import หน้าต่างๆ (ตรวจสอบ Path ให้ถูกต้องตามโปรเจคของคุณ)
 import 'package:example/screens/home_page.dart';
 import 'package:example/screens/sample_list_page.dart';
 import 'package:example/screens/scan_qrcode_page.dart';
@@ -19,15 +19,20 @@ class MyDrawer extends StatelessWidget {
     required this.activePage,
   }) : super(key: key);
 
-  // ===== สีหลัก =====
-  static const Color primaryBrown = Color(0xFF795548); // Brown 500
-  static const Color activeBrown = Color(0xFF5D4037);  // Brown 700
-  static const Color inactiveBrown = Color(0xFFBCAAA4); // Brown 200
+  // === GREEN THEME CONFIG ===
+  static const Color kPrimaryGreen =
+      Color(0xFF006A4E); // เขียวหลัก (Header, Text, Icon)
+  static const Color kSoftGreen = Color(0xFFF4F9F4); // พื้นหลัง Drawer
+  static const Color kCardGreen =
+      Color(0xFFE8F3EE); // พื้นหลังปุ่มที่ถูกเลือก (Active)
 
   // --- ฟังก์ชันนำทาง ---
-  void _navigate(BuildContext context, String targetPageName, Widget targetWidget) {
-    Navigator.pop(context);
-    if (activePage == targetPageName) return;
+  void _navigate(
+      BuildContext context, String targetPageName, Widget targetWidget) {
+    Navigator.pop(context); // ปิด Drawer ก่อน
+    if (activePage == targetPageName)
+      return; // ถ้าอยู่หน้านั้นแล้วไม่ต้องทำอะไร
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => targetWidget),
@@ -52,18 +57,19 @@ class MyDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: const Color(0xFFF5F5F5), // พื้นหลังอ่อน ๆ
+      backgroundColor: kSoftGreen, // ใช้สีพื้นหลังอ่อน
       child: Column(
         children: [
           // ===== Header =====
           UserAccountsDrawerHeader(
             decoration: const BoxDecoration(
-              color: primaryBrown,
+              color: kPrimaryGreen, // สีหัวข้อเป็นเขียวเข้ม
             ),
             accountName: Text(
               userName,
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
+                fontSize: 18,
                 color: Colors.white,
               ),
             ),
@@ -71,9 +77,12 @@ class MyDrawer extends StatelessWidget {
               userEmail,
               style: const TextStyle(color: Colors.white70),
             ),
-            currentAccountPicture: const CircleAvatar(
-              backgroundColor: Colors.white,
-              child: Icon(Icons.person, color: primaryBrown),
+            currentAccountPicture: Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.person, color: kPrimaryGreen, size: 40),
             ),
           ),
 
@@ -105,26 +114,28 @@ class MyDrawer extends StatelessWidget {
           ),
 
           const Spacer(),
-          const Divider(),
+          const Divider(color: Colors.grey), // เส้นคั่นก่อน Logout
 
           // ===== Logout =====
           ListTile(
-            leading: const Icon(Icons.logout, color: activeBrown),
+            // แก้สีไอคอนเป็น kPrimaryGreen
+            leading: const Icon(Icons.logout, color: kPrimaryGreen),
             title: const Text(
               "Logout",
               style: TextStyle(
-                color: activeBrown,
+                color: kPrimaryGreen, // แก้สีตัวหนังสือเป็น kPrimaryGreen
                 fontWeight: FontWeight.bold,
               ),
             ),
             onTap: () => _handleLogout(context),
           ),
+          const SizedBox(height: 20), // เว้นระยะด้านล่างนิดหน่อย
         ],
       ),
     );
   }
 
-  // ===== Widget เมนูกลาง =====
+  // ===== Widget เมนูกลาง (ปรับแต่งสี) =====
   Widget _buildMenuItem(
     BuildContext context, {
     required IconData icon,
@@ -132,19 +143,30 @@ class MyDrawer extends StatelessWidget {
     required bool isActive,
     required VoidCallback onTap,
   }) {
-    return ListTile(
-      leading: Icon(
-        icon,
-        color: isActive ? activeBrown : inactiveBrown,
+    return Container(
+      margin: const EdgeInsets.symmetric(
+          horizontal: 10, vertical: 5), // เว้นขอบนิดหน่อย
+      decoration: BoxDecoration(
+        // ถ้า Active ให้ใส่สีพื้นหลังเป็น kCardGreen
+        color: isActive ? kCardGreen : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
       ),
-      title: Text(
-        title,
-        style: TextStyle(
-          color: isActive ? activeBrown : Colors.black87,
-          fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+      child: ListTile(
+        leading: Icon(
+          icon,
+          // ถ้า Active ใช้สีเขียวเข้ม, ถ้าไม่ใช้สีเทา
+          color: isActive ? kPrimaryGreen : Colors.grey,
         ),
+        title: Text(
+          title,
+          style: TextStyle(
+            // ถ้า Active ใช้สีเขียวเข้มและตัวหนา
+            color: isActive ? kPrimaryGreen : Colors.black87,
+            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+        onTap: onTap,
       ),
-      onTap: onTap,
     );
   }
 }
