@@ -17,7 +17,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   // === THEME CONFIG (ชุดสีเดียวกับหน้า Home) ===
   static const Color kPrimaryGreen = Color(0xFF006A4E);
-  static const Color kSoftGreen    = Color(0xFFF4F9F4);
+  static const Color kSoftGreen = Color(0xFFF4F9F4);
   
   final _formKey = GlobalKey<FormState>();
 
@@ -70,8 +70,11 @@ class _LoginPageState extends State<LoginPage> {
           await prefs.setBool('logged_in', true);
 
           if (mounted) {
+            // === แก้ไขตรงนี้: ส่งคำสั่งเปิด Drawer ไปด้วย ===
             Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (context) => const HomePage()),
+              MaterialPageRoute(
+                builder: (context) => const HomePage(openDrawerOnStart: true), // <--- ใส่ true ตรงนี้
+              ),
             );
           }
         } else {
@@ -103,12 +106,12 @@ class _LoginPageState extends State<LoginPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(isWarning ? 'แจ้งเตือนสถานะบัญชี' : 'เข้าสู่ระบบไม่สำเร็จ',
-            style: const TextStyle(color: kPrimaryGreen)), // สีหัวข้อ
+            style: const TextStyle(color: kPrimaryGreen)), 
         content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('ตกลง', style: TextStyle(color: kPrimaryGreen)), // สีปุ่ม
+            child: const Text('ตกลง', style: TextStyle(color: kPrimaryGreen)), 
           )
         ],
       ),
@@ -118,7 +121,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kSoftGreen, // 1. พื้นหลังเขียวอ่อน
+      backgroundColor: kSoftGreen, 
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
@@ -137,7 +140,7 @@ class _LoginPageState extends State<LoginPage> {
                       Image.asset(
                         'assets/mccc.png', 
                         fit: BoxFit.contain,
-                        height: 100, // กำหนดความสูงกันรูปใหญ่เกิน
+                        height: 100, 
                       ),
 
                       const SizedBox(height: 24),
@@ -146,7 +149,7 @@ class _LoginPageState extends State<LoginPage> {
                         style: TextStyle(
                             fontSize: 24, 
                             fontWeight: FontWeight.bold,
-                            color: kPrimaryGreen // 2. สีข้อความหัวเรื่อง
+                            color: kPrimaryGreen 
                         ),
                       ),
                       const SizedBox(height: 32),
@@ -158,11 +161,9 @@ class _LoginPageState extends State<LoginPage> {
                         decoration: const InputDecoration(
                           labelText: 'Email',
                           labelStyle: TextStyle(color: Colors.grey),
-                          // เมื่อกดพิมพ์ (Focus) ให้เปลี่ยนสี Label เป็นเขียว
                           floatingLabelStyle: TextStyle(color: kPrimaryGreen), 
-                          prefixIcon: Icon(Icons.email_outlined, color: kPrimaryGreen), // 3. ไอคอนเขียว
+                          prefixIcon: Icon(Icons.email_outlined, color: kPrimaryGreen), 
                           border: OutlineInputBorder(),
-                          // เส้นขอบตอนกดพิมพ์เป็นสีเขียว
                           focusedBorder: OutlineInputBorder(
                             borderSide: BorderSide(color: kPrimaryGreen, width: 2),
                           ),
@@ -183,11 +184,11 @@ class _LoginPageState extends State<LoginPage> {
                           labelText: 'Password',
                           labelStyle: const TextStyle(color: Colors.grey),
                           floatingLabelStyle: const TextStyle(color: kPrimaryGreen),
-                          prefixIcon: const Icon(Icons.lock_outline, color: kPrimaryGreen), // 3. ไอคอนเขียว
+                          prefixIcon: const Icon(Icons.lock_outline, color: kPrimaryGreen), 
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                              color: kPrimaryGreen, // ไอคอนตาเขียว
+                              color: kPrimaryGreen, 
                             ),
                             onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                           ),
@@ -214,7 +215,7 @@ class _LoginPageState extends State<LoginPage> {
                             );
                           },
                           child: const Text('ลืมรหัสผ่าน?',
-                              style: TextStyle(color: kPrimaryGreen)), // 4. สีลิงก์เขียว
+                              style: TextStyle(color: kPrimaryGreen)), 
                         ),
                       ),
 
@@ -226,7 +227,7 @@ class _LoginPageState extends State<LoginPage> {
                         child: ElevatedButton(
                           onPressed: _isLoading ? null : _performLogin,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: kPrimaryGreen, // 5. ปุ่มพื้นหลังเขียวเข้ม
+                            backgroundColor: kPrimaryGreen, 
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
@@ -256,7 +257,7 @@ class _LoginPageState extends State<LoginPage> {
                               );
                             },
                             child: const Text('สมัครสมาชิก', 
-                              style: TextStyle(color: kPrimaryGreen, fontWeight: FontWeight.bold)), // 6. สมัครสมาชิกสีเขียว
+                              style: TextStyle(color: kPrimaryGreen, fontWeight: FontWeight.bold)), 
                           ),
                         ],
                       ),

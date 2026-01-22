@@ -32,6 +32,7 @@ class _ScanQrcodePageState extends State<ScanQrcodePage> with WidgetsBindingObse
     returnImage: false,
     autoStart: false,
   );
+  static const Color kPrimaryGreen = Color(0xFF006A4E);
 
   String? scannedCode;
   String _userName = 'Loading...';
@@ -243,7 +244,11 @@ class _ScanQrcodePageState extends State<ScanQrcodePage> with WidgetsBindingObse
 @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Web QR Scanner')),
+      appBar: AppBar(
+        title: const Text('Web QR Scanner'), // หรือเปลี่ยนเป็น 'สแกน QR Code'
+        backgroundColor: kPrimaryGreen, // <--- ใส่สีพื้นหลังเขียว
+        foregroundColor: Colors.white,  // <--- ใส่สีตัวหนังสือ/ไอคอนเป็นสีขาว
+      ),
       drawer: MyDrawer(userName: _userName, userEmail: _userEmail, activePage: "Scan"),
       body: Stack(
         children: [

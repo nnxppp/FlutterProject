@@ -7,13 +7,22 @@ import 'package:example/screens/sample_list_page.dart';
 import 'package:example/screens/scan_qrcode_page.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  // 1. เพิ่มตัวแปรรับค่า (Default เป็น false ไว้ก่อน)
+  final bool openDrawerOnStart; 
+
+  const HomePage({
+    super.key, 
+    this.openDrawerOnStart = false, // <--- กำหนดค่าเริ่มต้นเป็น false (ไม่เปิด)
+  });
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
+  // 1. สร้าง Key (ถูกต้องแล้ว)
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
   // === THEME SETUP ===
   static const Color kPrimaryGreen = Color(0xFF006A4E);
   static const Color kSoftGreen = Color(0xFFF4F9F4);
@@ -22,10 +31,20 @@ class _HomePageState extends State<HomePage> {
   String _userName = 'Loading...';
   String _userEmail = '';
 
-  @override
+ // ในไฟล์ home_page.dart
+@override
   void initState() {
     super.initState();
     _loadUserProfile();
+
+    // 2. เช็คเงื่อนไข: ถ้า widget.openDrawerOnStart เป็น true ค่อยสั่งเปิด
+    if (widget.openDrawerOnStart) {
+      Future.delayed(const Duration(milliseconds: 1200), () {
+        if (mounted && _scaffoldKey.currentState != null) {
+          _scaffoldKey.currentState!.openDrawer();
+        }
+      });
+    }
   }
 
   Future<void> _loadUserProfile() async {
@@ -48,6 +67,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey, // 3. ใส่ Key ตรงนี้ (ถูกต้องแล้ว)
       backgroundColor: kSoftGreen,
       appBar: AppBar(
         title: const Text("หน้าหลัก"),
@@ -59,28 +79,27 @@ class _HomePageState extends State<HomePage> {
         userEmail: _userEmail,
         activePage: "Home",
       ),
-      
       body: Padding(
         padding: const EdgeInsets.all(20.0), // ขอบซ้ายขวา 20
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 10),
-            const Text("ยินดีต้อนรับ", style: TextStyle(fontSize: 18, color: Colors.grey)),
+            const Text("ยินดีต้อนรับ",
+                style: TextStyle(fontSize: 18, color: Colors.grey)),
             Text(
               _userName,
               style: const TextStyle(
-                fontSize: 26, 
-                fontWeight: FontWeight.bold, 
-                color: kPrimaryGreen
-              ),
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: kPrimaryGreen),
             ),
             const SizedBox(height: 30),
-            const Text("เมนูใช้งาน", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text("เมนูใช้งาน",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 15),
 
             // === ส่วนปุ่มแบบ Full Width (Expanded) ===
-            // ใช้ LayoutBuilder เพื่อเช็คความสูงกัน Error เหมือนเดิม
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -92,19 +111,19 @@ class _HomePageState extends State<HomePage> {
                         child: _buildResponsiveButton(
                           icon: Icons.search,
                           title: 'Search',
-                          maxHeight: constraints.maxHeight, // ส่งความสูงที่เหลือไปเช็ค
+                          maxHeight: constraints.maxHeight,
                           onTap: () => _navigateTo(const SampleListPage()),
                         ),
                       ),
 
-                      const SizedBox(width: 8), // เว้นช่องว่างตรงกลางแค่นิดเดียว (8px)
+                      const SizedBox(width: 8),
 
                       // --- ปุ่มที่ 2: Scan QR ---
                       Expanded(
                         child: _buildResponsiveButton(
                           icon: Icons.qr_code_scanner,
                           title: 'Scan QR',
-                          maxHeight: constraints.maxHeight, // ส่งความสูงที่เหลือไปเช็ค
+                          maxHeight: constraints.maxHeight,
                           onTap: () => _navigateTo(const ScanQrcodePage()),
                         ),
                       ),
@@ -120,67 +139,61 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // === Widget สร้างปุ่ม (ปรับปรุงใหม่ให้รองรับ Expanded) ===
+  // === Widget สร้างปุ่ม ===
   Widget _buildResponsiveButton({
     required IconData icon,
     required String title,
     required double maxHeight,
     required VoidCallback onTap,
   }) {
-    // ใช้ AspectRatio บังคับให้เป็นสี่เหลี่ยมจัตุรัส (1:1)
     return AspectRatio(
-      aspectRatio: 1.0, 
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // เช็คว่าถ้าขยายแล้วจะสูงเกินจอไหม?
-          // ถ้าความสูงของปุ่ม (constraints.maxHeight) มันมากกว่า พื้นที่ที่เหลือ (maxHeight)
-          // ให้เราต้องยอมลดขนาดลงมา (แต่ปกติ AspectRatio จะคุมให้อยู่แล้ว)
-          
-          return Container(
-            decoration: BoxDecoration(
-              color: kCardGreen,
+      aspectRatio: 1.0,
+      child: LayoutBuilder(builder: (context, constraints) {
+        return Container(
+          decoration: BoxDecoration(
+            color: kCardGreen,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: kPrimaryGreen.withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
               borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: kPrimaryGreen.withOpacity(0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(20),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: kPrimaryGreen.withOpacity(0.3)),
-                      ),
-                      child: Icon(icon, size: 40, color: kPrimaryGreen), // ขนาดไอคอน Fix
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(15),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: kPrimaryGreen.withOpacity(0.3)),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 16, // ขนาดตัวหนังสือ Fix
-                        fontWeight: FontWeight.bold,
-                        color: kPrimaryGreen,
-                      ),
+                    child: Icon(icon,
+                        size: 40, color: kPrimaryGreen), 
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16, 
+                      fontWeight: FontWeight.bold,
+                      color: kPrimaryGreen,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          );
-        }
-      ),
+          ),
+        );
+      }),
     );
   }
 }

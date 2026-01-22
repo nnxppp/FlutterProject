@@ -92,9 +92,9 @@ class MyDrawer extends StatelessWidget {
             icon: Icons.home,
             title: 'Home',
             isActive: activePage == 'Home',
-            onTap: () => _navigate(context, 'Home', const HomePage()),
+            // แก้บรรทัดนี้: ส่ง openDrawerOnStart: false (หรือไม่ส่งเลยก็ได้เพราะ default คือ false)
+            onTap: () => _navigate(context, 'Home', const HomePage(openDrawerOnStart: false)), 
           ),
-
           // ===== Search =====
           _buildMenuItem(
             context,

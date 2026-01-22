@@ -263,7 +263,7 @@ class _SampleListPageState extends State<SampleListPage> {
     });
   }
 
-  @override
+@override
   Widget build(BuildContext context) {
     bool isFiltering = _searchController.text.isNotEmpty ||
         _selectedTitle != 'All' ||
@@ -273,19 +273,22 @@ class _SampleListPageState extends State<SampleListPage> {
 
     return Scaffold(
       backgroundColor: kBgGreen,
+      
+      // === แก้ไข AppBar ตรงนี้ ===
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        toolbarHeight: 80,
+        backgroundColor: kPrimaryGreen,
+        foregroundColor: Colors.white,
+        // toolbarHeight: 80, // <--- 1. ลบบรรทัดนี้ทิ้ง (เพื่อให้ใช้ความสูงมาตรฐาน)
         centerTitle: true,
-        title: Column(
-          children: [
-            const Text('Sample List',
-                style: TextStyle(
-                    color: Color(0xFF006A4E),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 22)),
-            const SizedBox(height: 4),
-          ],
+        
+        // 2. ปรับ Title ให้เป็น Text ธรรมดา ไม่ต้องใช้ Column
+        title: const Text(
+          'Sample List',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 20, // ลดขนาดลงนิดนึงให้พอดีกับมาตรฐาน (หรือใช้ 22 ตามเดิมก็ได้)
+          ),
         ),
         elevation: 2,
       ),
