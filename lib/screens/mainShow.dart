@@ -1,6 +1,7 @@
 import 'package:example/models/labSample.dart';
 import 'package:example/screens/labForm.dart';
 import 'package:example/screens/labShow.dart';
+import 'package:example/screens/report_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:example/providers/showSample_providers.dart';
@@ -32,8 +33,8 @@ class _MainShowPageState extends State<MainShowPage>
   @override
   void initState() {
     super.initState();
-    _controller =
-        AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
+    _controller = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 500));
     _fadeAnim = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
   }
 
@@ -237,14 +238,38 @@ class _MainShowPageState extends State<MainShowPage>
           children: [
             _twoSide(
               _section("Sample Info", [
-                _infoCard(icon: Icons.title, title: "Title", value: s.sampTitle ?? ""),
-                _infoCard(icon: Icons.date_range, title: "Collection Date", value: s.collectionDate?.toString() ?? ""),
-                _infoCard(icon: Icons.description, title: "Description", value: s.description ?? ""),
-                _infoCard(icon: Icons.bug_report, title: "Organism", value: s.organism ?? ""),
-                _infoCard(icon: Icons.science, title: "Collection Method", value: s.collectMeth ?? ""),
-                _infoCard(icon: Icons.device_hub, title: "Sample Device", value: s.sampCollectDevice ?? ""),
-                _infoCard(icon: Icons.category, title: "Sample Size", value: s.sampSize?.toString() ?? ""),
-                _infoCard(icon: Icons.folder_special, title: "Bioproject ID", value: s.bioprojectId ?? ""),
+                _infoCard(
+                    icon: Icons.title,
+                    title: "Title",
+                    value: s.sampTitle ?? ""),
+                _infoCard(
+                    icon: Icons.date_range,
+                    title: "Collection Date",
+                    value: s.collectionDate?.toString() ?? ""),
+                _infoCard(
+                    icon: Icons.description,
+                    title: "Description",
+                    value: s.description ?? ""),
+                _infoCard(
+                    icon: Icons.bug_report,
+                    title: "Organism",
+                    value: s.organism ?? ""),
+                _infoCard(
+                    icon: Icons.science,
+                    title: "Collection Method",
+                    value: s.collectMeth ?? ""),
+                _infoCard(
+                    icon: Icons.device_hub,
+                    title: "Sample Device",
+                    value: s.sampCollectDevice ?? ""),
+                _infoCard(
+                    icon: Icons.category,
+                    title: "Sample Size",
+                    value: s.sampSize?.toString() ?? ""),
+                _infoCard(
+                    icon: Icons.folder_special,
+                    title: "Bioproject ID",
+                    value: s.bioprojectId ?? ""),
               ]),
               _section("Environment Info", [
                 _infoCard(
@@ -252,36 +277,73 @@ class _MainShowPageState extends State<MainShowPage>
                   title: "Lat / Long",
                   value: "${s.geoLatlon?[0] ?? "-"}, ${s.geoLatlon?[1] ?? "-"}",
                 ),
-                _infoCard(icon: Icons.terrain, title: "Altitude", value: s.alt?.toString() ?? ""),
+                _infoCard(
+                    icon: Icons.terrain,
+                    title: "Altitude",
+                    value: s.alt?.toString() ?? ""),
                 _infoCard(
                   icon: Icons.place,
                   title: "Address",
                   value:
                       "${s.addressSubdistrict ?? "-"} ${s.addressDistrict ?? ""} ${s.addressProvince ?? ""}",
                 ),
-                _infoCard(icon: Icons.thermostat, title: "Temperature", value: s.temp?.toString() ?? ""),
-                _infoCard(icon: Icons.opacity, title: "Humidity", value: s.humidity?.toString() ?? ""),
-                _infoCard(icon: Icons.grain, title: "Precipitation", value: s.precpt?.toString() ?? ""),
+                _infoCard(
+                    icon: Icons.thermostat,
+                    title: "Temperature",
+                    value: s.temp?.toString() ?? ""),
+                _infoCard(
+                    icon: Icons.opacity,
+                    title: "Humidity",
+                    value: s.humidity?.toString() ?? ""),
+                _infoCard(
+                    icon: Icons.grain,
+                    title: "Precipitation",
+                    value: s.precpt?.toString() ?? ""),
               ]),
             ),
             const SizedBox(height: 12),
             _twoSide(
               _section("Area History", [
-                _infoCard(icon: Icons.agriculture, title: "Agrochemical", value: s.agrochemAddition ?? ""),
-                _infoCard(icon: Icons.recycling, title: "Crop Rotation", value: s.cropRotation ?? ""),
-                _infoCard(icon: Icons.landscape, title: "Current Land Use", value: s.curLandUse ?? ""),
-                _infoCard(icon: Icons.park, title: "Vegetation", value: s.curVegetation ?? ""),
-                _infoCard(icon: Icons.water_damage, title: "Flooding", value: s.flooding ?? ""),
-                _infoCard(icon: Icons.local_fire_department, title: "Fire", value: s.fire ?? ""),
-                _infoCard(icon: Icons.history, title: "Previous Land Use", value: s.previousLandUse ?? ""),
-                _infoCard(icon: Icons.construction, title: "Previous Method", value: s.previousLandUseMeth ?? ""),
+                _infoCard(
+                    icon: Icons.agriculture,
+                    title: "Agrochemical",
+                    value: s.agrochemAddition ?? ""),
+                _infoCard(
+                    icon: Icons.recycling,
+                    title: "Crop Rotation",
+                    value: s.cropRotation ?? ""),
+                _infoCard(
+                    icon: Icons.landscape,
+                    title: "Current Land Use",
+                    value: s.curLandUse ?? ""),
+                _infoCard(
+                    icon: Icons.park,
+                    title: "Vegetation",
+                    value: s.curVegetation ?? ""),
+                _infoCard(
+                    icon: Icons.water_damage,
+                    title: "Flooding",
+                    value: s.flooding ?? ""),
+                _infoCard(
+                    icon: Icons.local_fire_department,
+                    title: "Fire",
+                    value: s.fire ?? ""),
+                _infoCard(
+                    icon: Icons.history,
+                    title: "Previous Land Use",
+                    value: s.previousLandUse ?? ""),
+                _infoCard(
+                    icon: Icons.construction,
+                    title: "Previous Method",
+                    value: s.previousLandUseMeth ?? ""),
               ]),
               _section("Collected By", [
-                _infoCard(icon: Icons.person, title: "Name", value: s.collectedByName ?? ""),
+                _infoCard(
+                    icon: Icons.person,
+                    title: "Name",
+                    value: s.collectedByName ?? ""),
               ]),
             ),
-
-            // ===== IMAGES (ที่เคยหาย) =====
             if (s.pictures != null && s.pictures!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 14),
@@ -300,32 +362,42 @@ class _MainShowPageState extends State<MainShowPage>
 
   // ================= LAB TAB =================
 
+  // ================= LAB TAB =================
+
   Widget _labTab() {
+    // กรณี 1: ยังไม่มีข้อมูล (แสดง Form)
     if (labData == null) {
-      return LabFormWidget(
-        sampleName: widget.sampName,
-        onSaved: (newLab) => setState(() => labData = newLab),
+      // เพิ่ม SingleChildScrollView เผื่อ Form ยาวเกินหน้าจอ
+      return SingleChildScrollView(
+        child: LabFormWidget(
+          sampleName: widget.sampName,
+          onSaved: (newLab) => setState(() => labData = newLab),
+        ),
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.all(14),
-      child: LabInfoDisplay(
-        lab: labData!,
-        onEdit: () async {
-          final updatedLab = await Navigator.push<LabSample>(
-            context,
-            MaterialPageRoute(
-              builder: (_) => LabFormWidget(
-                sampleName: widget.sampName,
-                initialLab: labData,
+    // กรณี 2: มีข้อมูลแล้ว (แสดงผล)
+    // ** แก้ไข: เพิ่ม SingleChildScrollView ครอบไว้เพื่อให้เลื่อนได้ **
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: LabInfoDisplay(
+          lab: labData!,
+          onEdit: () async {
+            final updatedLab = await Navigator.push<LabSample>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => LabFormWidget(
+                  sampleName: widget.sampName,
+                  initialLab: labData,
+                ),
               ),
-            ),
-          );
-          if (updatedLab != null) {
-            setState(() => labData = updatedLab);
-          }
-        },
+            );
+            if (updatedLab != null) {
+              setState(() => labData = updatedLab);
+            }
+          },
+        ),
       ),
     );
   }
@@ -341,22 +413,53 @@ class _MainShowPageState extends State<MainShowPage>
         appBar: AppBar(
           backgroundColor: primaryGreen,
           title: Text("รายละเอียด ${widget.sampName}"),
+          actions: [
+            // ================== ปุ่ม PRINT ==================
+            // ใช้ Consumer เพื่อดึงข้อมูลปัจจุบันจาก Provider
+            Consumer<ShowsampleProviders>(
+              builder: (context, provider, child) {
+                return IconButton(
+                  icon: const Icon(Icons.print, color: Colors.white),
+                  tooltip: "Print Report",
+                  onPressed: () {
+                    if (provider.selectedSample != null) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ReportScreen(
+                            sampleData: provider.selectedSample!,
+                            // ส่งข้อมูล Lab ที่เก็บไว้ใน State ของหน้านี้ไปด้วย
+                            labData: labData, 
+                          ),
+                        ),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Data not ready")),
+                      );
+                    }
+                  },
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+            // ===============================================
+          ],
           bottom: TabBar(
-              indicatorColor: Colors.white,
-              labelColor: Colors.white,          // tab ที่เลือก
-              unselectedLabelColor: Colors.white70, // tab ที่ไม่ได้เลือก
-              tabs: const [
-                Tab(
-                  icon: Icon(Icons.folder),
-                  text: "Sample",
-                ),
-                Tab(
-                  icon: Icon(Icons.science),
-                  text: "Laboratory",
+            indicatorColor: Colors.white,
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+            tabs: const [
+              Tab(
+                icon: Icon(Icons.folder),
+                text: "Sample",
+              ),
+              Tab(
+                icon: Icon(Icons.science),
+                text: "Laboratory",
               ),
             ],
           ),
-
         ),
         body: Consumer<ShowsampleProviders>(
           builder: (_, p, __) {
