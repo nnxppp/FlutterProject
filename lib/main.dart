@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: isLoggedIn 
-          ? const HomePage(openDrawerOnStart: true)  // <--- สั่งเปิดตรงนี้ (ครั้งแรก)
+          ? const HomePage()  // <--- สั่งเปิดตรงนี้ (ครั้งแรก)
           : const LoginPage(),
     );
   }

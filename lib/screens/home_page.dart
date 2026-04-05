@@ -1,26 +1,19 @@
-import 'package:example/screens/login_page.dart';
-import 'package:example/widgets/MyDrawer.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// Import หน้าลูกข่ายให้ครบ
+import 'package:example/widgets/MyDrawer.dart';
 import 'package:example/screens/sample_list_page.dart';
 import 'package:example/screens/scan_qrcode_page.dart';
 
 class HomePage extends StatefulWidget {
-  // 1. เพิ่มตัวแปรรับค่า (Default เป็น false ไว้ก่อน)
-  final bool openDrawerOnStart; 
-
-  const HomePage({
-    super.key, 
-    this.openDrawerOnStart = false, // <--- กำหนดค่าเริ่มต้นเป็น false (ไม่เปิด)
-  });
+  const HomePage({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  // 1. สร้าง Key (ถูกต้องแล้ว)
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   // === THEME SETUP ===
@@ -31,20 +24,13 @@ class _HomePageState extends State<HomePage> {
   String _userName = 'Loading...';
   String _userEmail = '';
 
- // ในไฟล์ home_page.dart
-@override
+  Widget? _currentContent;
+
+  @override
   void initState() {
     super.initState();
     _loadUserProfile();
-
-    // 2. เช็คเงื่อนไข: ถ้า widget.openDrawerOnStart เป็น true ค่อยสั่งเปิด
-    if (widget.openDrawerOnStart) {
-      Future.delayed(const Duration(milliseconds: 1200), () {
-        if (mounted && _scaffoldKey.currentState != null) {
-          _scaffoldKey.currentState!.openDrawer();
-        }
-      });
-    }
+    _currentContent = null;
   }
 
   Future<void> _loadUserProfile() async {
@@ -57,89 +43,155 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  void _navigateTo(Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
+  // ฟังก์ชันสลับหน้า
+ void _switchContent(Widget? page) {
+    Widget? newPage = page;
+
+    // เช็คว่าหน้าที่ส่งมาคือหน้าอะไร แล้ว "สร้างใหม่" พร้อมยัด callback ลงไป
+    if (page is SampleListPage) {
+      newPage = SampleListPage(onPageChange: _switchContent);
+    } else if (page is ScanQrcodePage) {
+      newPage = ScanQrcodePage(onPageChange: _switchContent);
+    }
+    
+    setState(() {
+      _currentContent = newPage;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    // ============================================================
+    // 1. ถ้ามีหน้าลูก (Search/Scan) ให้แสดงหน้านั้นเต็มจอทันที
+    // ============================================================
+    if (_currentContent != null) {
+      return _currentContent!;
+    }
+
+    // ============================================================
+    // 2. ถ้าเป็นหน้าหลัก ให้แสดง Layout แบบมี Drawer ค้างด้านซ้าย
+    // ============================================================
     return Scaffold(
-      key: _scaffoldKey, // 3. ใส่ Key ตรงนี้ (ถูกต้องแล้ว)
+      key: _scaffoldKey,
       backgroundColor: kSoftGreen,
-      appBar: AppBar(
-        title: const Text("หน้าหลัก"),
-        backgroundColor: kPrimaryGreen,
-        foregroundColor: Colors.white,
-      ),
-      drawer: MyDrawer(
-        userName: _userName,
-        userEmail: _userEmail,
-        activePage: "Home",
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0), // ขอบซ้ายขวา 20
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 10),
-            const Text("ยินดีต้อนรับ",
-                style: TextStyle(fontSize: 18, color: Colors.grey)),
-            Text(
-              _userName,
-              style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: kPrimaryGreen),
+      // appBar: AppBar(
+      //   title: const Text("หน้าหลัก"),
+      //   backgroundColor: kPrimaryGreen,
+      //   foregroundColor: Colors.white,
+      //   automaticallyImplyLeading: false, // ซ่อน Hamburger
+      // ),
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // ------------------------------------------------------
+          // ส่วนซ้าย: Drawer ค้าง
+          // ------------------------------------------------------
+          SizedBox(
+            width: 300,
+            child: MyDrawer(
+              userName: _userName,
+              userEmail: _userEmail,
+              activePage: "Home",
+              onMenuTap: (widget) {
+                // เรียกใช้ฟังก์ชันสลับหน้าที่เราแก้แล้วได้เลย
+                _switchContent(widget);
+              },
             ),
-            const SizedBox(height: 30),
-            const Text("เมนูใช้งาน",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 15),
+          ),
 
-            // === ส่วนปุ่มแบบ Full Width (Expanded) ===
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // --- ปุ่มที่ 1: Search ---
-                      Expanded(
-                        child: _buildResponsiveButton(
-                          icon: Icons.search,
-                          title: 'Search',
-                          maxHeight: constraints.maxHeight,
-                          onTap: () => _navigateTo(const SampleListPage()),
-                        ),
-                      ),
-
-                      const SizedBox(width: 8),
-
-                      // --- ปุ่มที่ 2: Scan QR ---
-                      Expanded(
-                        child: _buildResponsiveButton(
-                          icon: Icons.qr_code_scanner,
-                          title: 'Scan QR',
-                          maxHeight: constraints.maxHeight,
-                          onTap: () => _navigateTo(const ScanQrcodePage()),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
+          // ------------------------------------------------------
+          // ส่วนขวา: Dashboard Content
+          // ------------------------------------------------------
+          Expanded(
+            child: Container(
+              color: kSoftGreen,
+              child: _buildDashboardContent(),
             ),
-            const SizedBox(height: 20),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  // === Widget สร้างปุ่ม ===
+  Widget _buildDashboardContent() {
+    return Padding(
+      padding: const EdgeInsets.all(20.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // --- Custom Top Bar ---
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Welcome Text Section
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text("ยินดีต้อนรับ",
+                      style: TextStyle(fontSize: 18, color: Colors.grey)),
+                  Text(
+                    _userName,
+                    style: const TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
+                        color: kPrimaryGreen), // อย่าลืมประกาศค่า kPrimaryGreen นะครับ
+                  ),
+                ],
+              ),
+              
+              // Action Icons (ค้นหา & สแกน QR)
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.search, size: 28),
+                    color: Colors.black87,
+                    tooltip: 'ค้นหา',
+                    onPressed: () => _switchContent(
+                      SampleListPage(onPageChange: _switchContent),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: const Icon(Icons.qr_code_scanner, size: 28),
+                    color: Colors.black87,
+                    tooltip: 'สแกนคิวอาร์โค้ด',
+                    onPressed: () => _switchContent(
+                      ScanQrcodePage(onPageChange: _switchContent),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 20),
+          const Divider(), // เส้นแบ่งสัดส่วนเพื่อความสวยงาม
+          const SizedBox(height: 20),
+
+          // --- Body Content (รายละเอียดระบบ) ---
+          const Text(
+            "เกี่ยวกับระบบ",
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 15),
+          
+          // ใช้ Expanded และ SingleChildScrollView เพื่อให้เลื่อนอ่านได้ถ้าข้อความยาวขึ้น
+          const Expanded(
+            child: SingleChildScrollView(
+              child: Text(
+                "ยินดีต้อนรับสู่ระบบจัดการคลังจุลินทรีย์ (MCCC)\n\n"
+                "แพลตฟอร์มนี้ถูกออกแบบมาเพื่อเป็นศูนย์กลางในการจัดเก็บ และจัดการข้อมูลตัวอย่างทางจุลชีววิทยา รองรับการเพิ่ม แก้ไข และจัดเก็บข้อมูลจากห้องปฏิบัติการ\n\n"
+                "คุณสามารถใช้เครื่องมือที่มุมขวาบนเพื่อค้นหาข้อมูลในระบบได้อย่างรวดเร็ว หรือเลือกสแกนคิวอาร์โค้ด (QR Code) เพื่อเข้าถึงรายละเอียดของตัวอย่างจุลินทรีย์แต่ละชนิดได้ทันที",
+                style: TextStyle(fontSize: 16, height: 1.6, color: Colors.black87),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildResponsiveButton({
     required IconData icon,
     required String title,
@@ -155,7 +207,7 @@ class _HomePageState extends State<HomePage> {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: kPrimaryGreen.withOpacity(0.1),
+                color: kPrimaryGreen.withValues(alpha: 0.1),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -174,16 +226,15 @@ class _HomePageState extends State<HomePage> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(color: kPrimaryGreen.withOpacity(0.3)),
+                      border: Border.all(color: kPrimaryGreen.withValues(alpha: 0.3)),
                     ),
-                    child: Icon(icon,
-                        size: 40, color: kPrimaryGreen), 
+                    child: Icon(icon, size: 40, color: kPrimaryGreen),
                   ),
                   const SizedBox(height: 12),
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 16, 
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: kPrimaryGreen,
                     ),

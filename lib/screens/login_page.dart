@@ -73,7 +73,7 @@ class _LoginPageState extends State<LoginPage> {
             // === แก้ไขตรงนี้: ส่งคำสั่งเปิด Drawer ไปด้วย ===
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
-                builder: (context) => const HomePage(openDrawerOnStart: true), // <--- ใส่ true ตรงนี้
+                builder: (context) => const HomePage(), // <--- ใส่ true ตรงนี้
               ),
             );
           }

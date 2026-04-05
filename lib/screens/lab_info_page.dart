@@ -37,7 +37,7 @@ class _LabDetailPageState extends State<LabDetailPage> {
               context,
               MaterialPageRoute(
                 builder: (_) => LabFormWidget(
-                  initialLab: _lab, // ส่งข้อมูลเดิมไปแก้
+                  initialLab: _lab, sampleName: '', // ส่งข้อมูลเดิมไปแก้
                 ),
               ),
             );

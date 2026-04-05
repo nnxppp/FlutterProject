@@ -10,7 +10,14 @@ import '../services/sample_service.dart';
 import '../widgets/sample_card.dart';
 
 class SampleListPage extends StatefulWidget {
-  const SampleListPage({super.key});
+  // 1. เพิ่มบรรทัดนี้: ตัวแปรรับ Callback
+  final Function(Widget?)? onPageChange; 
+
+  // 2. เพิ่มใน Constructor: this.onPageChange
+  const SampleListPage({
+    super.key, 
+    this.onPageChange, 
+  });
 
   @override
   State<SampleListPage> createState() => _SampleListPageState();
@@ -296,6 +303,16 @@ class _SampleListPageState extends State<SampleListPage> {
         userName: _userName,
         userEmail: _userEmail,
         activePage: "Search",
+        // เพิ่มบรรทัดนี้ครับ 👇
+        onMenuTap: (targetWidget) {
+          // 1. ปิด Drawer ของหน้านี้ก่อน (เพราะมันเด้งมาทับหน้าจอ)
+          Navigator.pop(context); 
+
+          // 2. ถ้ามีฟังก์ชันส่งค่ากลับ (callback) ให้เรียกใช้มัน
+          if (widget.onPageChange != null) {
+            widget.onPageChange!(targetWidget);
+          }
+        },
       ),
       body: Column(
         children: [

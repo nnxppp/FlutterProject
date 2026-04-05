@@ -19,7 +19,14 @@ import 'package:zxing_lib/zxing.dart' as zxing;
 import 'package:example/widgets/MyDrawer.dart';
 
 class ScanQrcodePage extends StatefulWidget {
-  const ScanQrcodePage({super.key});
+  // 1. เพิ่มตัวแปรรับค่า Callback
+  final Function(Widget?)? onPageChange;
+
+  // 2. เพิ่มใน Constructor
+  const ScanQrcodePage({
+    super.key, 
+    this.onPageChange, // <--- ใส่ตรงนี้
+  });
 
   @override
   State<ScanQrcodePage> createState() => _ScanQrcodePageState();
@@ -249,7 +256,21 @@ class _ScanQrcodePageState extends State<ScanQrcodePage> with WidgetsBindingObse
         backgroundColor: kPrimaryGreen, // <--- ใส่สีพื้นหลังเขียว
         foregroundColor: Colors.white,  // <--- ใส่สีตัวหนังสือ/ไอคอนเป็นสีขาว
       ),
-      drawer: MyDrawer(userName: _userName, userEmail: _userEmail, activePage: "Scan"),
+      drawer: MyDrawer(
+        userName: _userName,
+        userEmail: _userEmail,
+        activePage: "Scan",
+        // เพิ่มบรรทัดนี้ครับ 👇
+        onMenuTap: (targetWidget) {
+          // 1. ปิด Drawer ของหน้านี้ก่อน (เพราะมันเด้งมาทับหน้าจอ)
+          Navigator.pop(context); 
+
+          // 2. ถ้ามีฟังก์ชันส่งค่ากลับ (callback) ให้เรียกใช้มัน
+          if (widget.onPageChange != null) {
+            widget.onPageChange!(targetWidget);
+          }
+        },
+      ),
       body: Stack(
         children: [
           Column(
