@@ -24,9 +24,13 @@ class LabFormWidget extends StatefulWidget {
 class _LabFormWidgetState extends State<LabFormWidget> {
   static const baseUrl = 'https://mccc-api.onrender.com';
 
-  // 🌿 KU GREEN
-  static const Color primaryGreen = Color(0xFF2E7D32);
-  static const Color softGreen = Color(0xFFF1F8E9);
+  // ?? MCCC GREEN
+  static const Color primaryGreen = Color(0xFF0B5D4A);
+  static const Color accentGreen = Color(0xFF1D7A62);
+  static const Color softGreen = Color(0xFFF2F7F4);
+  static const Color cardGreen = Color(0xFFF7FBF8);
+  static const Color borderGreen = Color(0xFFD8E6DE);
+  static const Color textDark = Color(0xFF14352B);
 
   // ───────── Controllers ─────────
   final pHCtrl = TextEditingController();
@@ -162,7 +166,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
     return Scaffold(
       backgroundColor: softGreen,
       appBar: AppBar(
-        automaticallyImplyLeading: false, // ❌ ไม่มีปุ่มย้อนกลับ
+        automaticallyImplyLeading: true, // ❌ ไม่มีปุ่มย้อนกลับ
         title: Text(isEdit ? "Edit Lab Data" : "Add Lab Data"),
         backgroundColor: primaryGreen,
         foregroundColor: Colors.white,
@@ -215,6 +219,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryGreen,
                   foregroundColor: Colors.white,
+                  elevation: 1,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -237,6 +242,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
+      color: cardGreen,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -250,7 +256,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
                 color: primaryGreen,
               ),
             ),
-            const Divider(),
+            Divider(color: borderGreen),
             ...children,
           ],
         ),
@@ -268,7 +274,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: primaryGreen.withOpacity(0.3)),
+        border: Border.all(color: borderGreen),
       ),
       child: Column(
         children: [
@@ -332,12 +338,18 @@ class _LabFormWidgetState extends State<LabFormWidget> {
       fillColor: softGreen,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: borderGreen),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide:
-            const BorderSide(color: primaryGreen, width: 2),
+            BorderSide(color: accentGreen, width: 2),
       ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: borderGreen),
+      ),
+      labelStyle: TextStyle(color: textDark),
     );
   }
 }

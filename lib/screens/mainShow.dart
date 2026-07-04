@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:example/models/labSample.dart';
 import 'package:example/screens/labForm.dart';
 import 'package:example/screens/labShow.dart';
@@ -27,8 +28,11 @@ class _MainShowPageState extends State<MainShowPage>
   final PageController _pageController = PageController(viewportFraction: 0.9);
   int _currentImageIndex = 0;
 
-  final Color primaryGreen = const Color(0xFF006A4E);
-  final Color softGreen = const Color(0xFFF4F9F4);
+  final Color primaryGreen = const Color(0xFF0B5D4A);
+  final Color softGreen = const Color(0xFFF2F7F4);
+  final Color tabBarGreen = const Color(0xFF0F6A55);
+  final Color sectionGreen = const Color(0xFFE9F2ED);
+  final Color borderGreen = const Color(0xFFD8E6DE);
 
   @override
   void initState() {
@@ -62,9 +66,13 @@ class _MainShowPageState extends State<MainShowPage>
     required String value,
   }) {
     return Card(
-      elevation: 1,
+      elevation: 0.5,
+      color: Colors.white,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: borderGreen),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
@@ -103,7 +111,7 @@ class _MainShowPageState extends State<MainShowPage>
   Widget _section(String title, List<Widget> children) {
     return Card(
       elevation: 2,
-      color: const Color(0xFFE8F3EE),
+      color: sectionGreen,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -162,55 +170,62 @@ class _MainShowPageState extends State<MainShowPage>
   Widget _buildImages(List<String> images) {
     final bool showArrow = images.length > 1;
 
-    return AspectRatio(
-      aspectRatio: 16 / 9,
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _pageController,
-            itemCount: images.length,
-            onPageChanged: (i) => setState(() => _currentImageIndex = i),
-            itemBuilder: (_, i) {
-              final img = images[i];
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: img.startsWith("http")
-                      ? Image.network(img, fit: BoxFit.cover)
-                      : Image.asset("assets/$img", fit: BoxFit.cover),
+    return LayoutBuilder(
+      builder: (context, c) {
+        // ให้รูปดูสมส่วนขึ้น (ไม่ยาวแบนเกิน)
+        final double targetHeight =
+            math.max(220, math.min(c.maxWidth / 1.33, 360)); // ~4:3
+        return SizedBox(
+          height: targetHeight, // สูงพอดี ไม่ใหญ่เกิน
+          child: Stack(
+            children: [
+              PageView.builder(
+                controller: _pageController,
+                itemCount: images.length,
+                onPageChanged: (i) => setState(() => _currentImageIndex = i),
+                itemBuilder: (_, i) {
+                  final img = images[i];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: img.startsWith("http")
+                          ? Image.network(img, fit: BoxFit.cover)
+                          : Image.asset("assets/$img", fit: BoxFit.cover),
+                    ),
+                  );
+                },
+              ),
+              if (showArrow && _currentImageIndex > 0)
+                Positioned(
+                  left: 6,
+                  top: 0,
+                  bottom: 0,
+                  child: _nav(
+                    Icons.chevron_left,
+                    () => _pageController.previousPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOut,
+                    ),
+                  ),
                 ),
-              );
-            },
+              if (showArrow && _currentImageIndex < images.length - 1)
+                Positioned(
+                  right: 6,
+                  top: 0,
+                  bottom: 0,
+                  child: _nav(
+                    Icons.chevron_right,
+                    () => _pageController.nextPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOut,
+                    ),
+                  ),
+                ),
+            ],
           ),
-          if (showArrow && _currentImageIndex > 0)
-            Positioned(
-              left: 6,
-              top: 0,
-              bottom: 0,
-              child: _nav(
-                Icons.chevron_left,
-                () => _pageController.previousPage(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOut,
-                ),
-              ),
-            ),
-          if (showArrow && _currentImageIndex < images.length - 1)
-            Positioned(
-              right: 6,
-              top: 0,
-              bottom: 0,
-              child: _nav(
-                Icons.chevron_right,
-                () => _pageController.nextPage(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOut,
-                ),
-              ),
-            ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -365,19 +380,72 @@ class _MainShowPageState extends State<MainShowPage>
   // ================= LAB TAB =================
 
   Widget _labTab() {
-    // กรณี 1: ยังไม่มีข้อมูล (แสดง Form)
+    // ???? 1: ?????????????? -> ???????????????????????????
     if (labData == null) {
-      // เพิ่ม SingleChildScrollView เผื่อ Form ยาวเกินหน้าจอ
-      return SingleChildScrollView(
-        child: LabFormWidget(
-          sampleName: widget.sampName,
-          onSaved: (newLab) => setState(() => labData = newLab),
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Card(
+            elevation: 2,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.science, color: primaryGreen, size: 42),
+                  const SizedBox(height: 12),
+                  Text(
+                    "ยังไม่มีข้อมูล Lab",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: primaryGreen,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    "กดปุ่มด้านล่างเพื่อไปกรอกข้อมูล",
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        final createdLab = await Navigator.push<LabSample>(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => LabFormWidget(
+                              sampleName: widget.sampName,
+                            ),
+                          ),
+                        );
+                        if (createdLab != null) {
+                          setState(() => labData = createdLab);
+                        }
+                      },
+                      icon: const Icon(Icons.add),
+                      label: const Text("เพิ่มข้อมูล Lab"),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryGreen,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       );
     }
 
-    // กรณี 2: มีข้อมูลแล้ว (แสดงผล)
-    // ** แก้ไข: เพิ่ม SingleChildScrollView ครอบไว้เพื่อให้เลื่อนได้ **
+    
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -445,20 +513,26 @@ class _MainShowPageState extends State<MainShowPage>
             const SizedBox(width: 8),
             // ===============================================
           ],
-          bottom: TabBar(
-            indicatorColor: Colors.white,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.folder),
-                text: "Sample",
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(kToolbarHeight),
+            child: Container(
+              color: tabBarGreen,
+              child: const TabBar(
+                indicatorColor: Colors.white,
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white70,
+                tabs: [
+                  Tab(
+                    icon: Icon(Icons.folder),
+                    text: "Sample",
+                  ),
+                  Tab(
+                    icon: Icon(Icons.science),
+                    text: "Laboratory",
+                  ),
+                ],
               ),
-              Tab(
-                icon: Icon(Icons.science),
-                text: "Laboratory",
-              ),
-            ],
+            ),
           ),
         ),
         body: Consumer<ShowsampleProviders>(

@@ -11,6 +11,14 @@ class LabInfoDisplay extends StatelessWidget {
     required this.onEdit,
   });
 
+  static const Color primaryGreen = Color(0xFF0B5D4A);
+  static const Color accentGreen = Color(0xFF1D7A62);
+  static const Color surfaceGreen = Color(0xFFF7FBF8);
+  static const Color dividerGreen = Color(0xFFD8E6DE);
+  static const Color textDark = Color(0xFF14352B);
+
+
+
   @override
   Widget build(BuildContext context) {
     final Map<String, String> soilMap = {
@@ -24,7 +32,7 @@ class LabInfoDisplay extends StatelessWidget {
 
     return Card(
       elevation: 4,
-      color: const Color(0xFFF1F8E9), // 🌿 เขียวอ่อน
+      color: surfaceGreen, // 🌿 เขียวอ่อน
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
@@ -37,20 +45,20 @@ class LabInfoDisplay extends StatelessWidget {
             /// ---------- Header ----------
             Row(
               children: [
-                const Icon(Icons.science, color: Color(0xFF2E7D32)),
+                Icon(Icons.science, color: primaryGreen),
                 const SizedBox(width: 10),
-                const Text(
+                Text(
                   "Laboratory Results",
                   style: TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2E7D32),
+                    color: primaryGreen,
                   ),
                 ),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.edit),
-                  color: const Color(0xFF2E7D32),
+                  color: primaryGreen,
                   tooltip: "Edit Lab Data",
                   onPressed: onEdit,
                 ),
@@ -82,10 +90,10 @@ class LabInfoDisplay extends StatelessWidget {
   Widget _sectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 17,
         fontWeight: FontWeight.w700,
-        color: Color(0xFF388E3C), // 🌿 เขียวกลาง
+        color: accentGreen, // 🌿 เขียวกลาง
       ),
     );
   }
@@ -98,23 +106,23 @@ class LabInfoDisplay extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF558B2F),
+              color: Color(0xFF2F6E5C),
             ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
-              color: Color(0xFF1B5E20),
+              color: textDark,
               height: 1.4,
             ),
           ),
           const SizedBox(height: 10),
-          Divider(height: 1, color: Color(0xFFC8E6C9)),
+          Divider(height: 1, color: dividerGreen),
         ],
       ),
     );
@@ -127,25 +135,25 @@ class LabInfoDisplay extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFC8E6C9)),
+        border: Border.all(color: dividerGreen),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             microbe['method'] ?? "",
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF2E7D32),
+              color: primaryGreen,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             microbe['results_summary'] ?? "",
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF33691E),
+              color: textDark,
               height: 1.4,
             ),
           ),
@@ -153,9 +161,9 @@ class LabInfoDisplay extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               microbe['data_file_url']!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: Color(0xFF689F38),
+                color: accentGreen,
               ),
             ),
           ],
