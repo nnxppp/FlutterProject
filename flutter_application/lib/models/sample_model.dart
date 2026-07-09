@@ -1,11 +1,11 @@
-class Sample {
+﻿class Sample {
   final String id;
   final String sampName;
   final String sampTitle;
   final String organism;
   final String bioprojectId;
   final DateTime? collectionDate;
-  final String collectedById;     // <-- เพิ่ม
+  final String collectedById;     // <-- à¹€à¸žà¸´à¹ˆà¸¡
   final String collectedByName;
   final String? pictureUrl;
 
@@ -51,7 +51,7 @@ class Sample {
       organism: sampleInfo['organism']?.toString() ?? '-',
       bioprojectId: sampleInfo['bioproject_id']?.toString() ?? '-',
       collectionDate: cDate,
-      collectedById: cId,       // <-- เพิ่มตรงนี้
+      collectedById: cId,       // <-- à¹€à¸žà¸´à¹ˆà¸¡à¸•à¸£à¸‡à¸™à¸µà¹‰
       collectedByName: cName,
       pictureUrl: picUrl,
     );

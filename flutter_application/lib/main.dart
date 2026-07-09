@@ -39,9 +39,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         fontFamily: 'NotoSansThai',
       ),
-      home: isLoggedIn 
-          ? const HomePage()  // <--- สั่งเปิดตรงนี้ (ครั้งแรก)
-          : const LoginPage(),
+      home: const HomePage(),
     );
   }
 }

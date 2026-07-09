@@ -16,8 +16,8 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   // === THEME CONFIG (ชุดสีเดียวกับหน้า Home) ===
-  static const Color kPrimaryGreen = Color(0xFF006A4E);
-  static const Color kSoftGreen = Color(0xFFF4F9F4);
+  static const Color kPrimaryGreen = Color(0xFF018051);
+  static const Color kSoftGreen = Color(0xFFF0FCF8);
   
   final _formKey = GlobalKey<FormState>();
 
@@ -61,12 +61,14 @@ class _LoginPageState extends State<LoginPage> {
         final token = data['token'];
         final name = data['name'];
         final email = data['email'];
+        final roles = data['roles'];
 
         if (token != null) {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString('auth_token', token);
           await prefs.setString('user_name', name ?? _emailController.text);
           await prefs.setString('user_email', email ?? _emailController.text);
+          await prefs.setStringList('user_roles', (roles as List<dynamic>?)?.map((e) => e.toString()).toList() ?? []);
           await prefs.setBool('logged_in', true);
 
           if (mounted) {

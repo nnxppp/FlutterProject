@@ -10,9 +10,9 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  // === THEME CONFIG ===
-  static const Color kPrimaryGreen = Color(0xFF006A4E); // เขียวเข้ม
-  static const Color kSoftGreen    = Color(0xFFF4F9F4); // เขียวอ่อน (พื้นหลัง)
+  // === THEME CONFIG (ชุดสีเดียวกับหน้า Home) ===
+  static const Color kPrimaryGreen = Color(0xFF018051);
+  static const Color kSoftGreen = Color(0xFFF0FCF8); // เขียวอ่อน (พื้นหลัง)
 
   final _formKey = GlobalKey<FormState>();
 

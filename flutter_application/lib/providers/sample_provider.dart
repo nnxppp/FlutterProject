@@ -1,9 +1,9 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../models/sample.dart'; // ตรวจสอบ path
+import '../models/sample.dart'; // à¸•à¸£à¸§à¸ˆà¸ªà¸­à¸š path
 
 class SampleProvider extends ChangeNotifier {
   // Data
@@ -17,7 +17,7 @@ class SampleProvider extends ChangeNotifier {
 
   // Filters
   String _searchName = '';
-  String? _selectedTitle = 'All'; // (ใหม่) กรอง Title
+  String? _selectedTitle = 'All'; // (à¹ƒà¸«à¸¡à¹ˆ) à¸à¸£à¸­à¸‡ Title
   DateTime? _selectedStartDate;
   DateTime? _selectedEndDate;
   String? _selectedCollectorId;
@@ -47,7 +47,7 @@ class SampleProvider extends ChangeNotifier {
   }
 
   // ----------------------------
-  // 1. ดึงรายชื่อ Collector
+  // 1. à¸”à¸¶à¸‡à¸£à¸²à¸¢à¸Šà¸·à¹ˆà¸­ Collector
   // ----------------------------
   Future<void> fetchCollectors() async {
     _loading = true;
@@ -58,7 +58,7 @@ class SampleProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('token');
 
-      // เช็ค token
+      // à¹€à¸Šà¹‡à¸„ token
       if (token == null || token.isEmpty) {
         _errorMessage = 'Token not found. Please login first.';
         _loading = false;
@@ -92,7 +92,7 @@ class SampleProvider extends ChangeNotifier {
   }
 
   // ----------------------------
-  // 2. ดึงข้อมูล Sample
+  // 2. à¸”à¸¶à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ Sample
   // ----------------------------
   Future<void> fetchSamples() async {
     _loading = true;
@@ -103,7 +103,7 @@ class SampleProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final token = prefs.getString('token');
 
-      // เช็ค token
+      // à¹€à¸Šà¹‡à¸„ token
       if (token == null || token.isEmpty) {
         _errorMessage = 'Token not found. Please login first.';
         _loading = false;
@@ -152,19 +152,19 @@ class SampleProvider extends ChangeNotifier {
   }
 
   // ----------------------------
-  // 3. กรองข้อมูลในเครื่อง (Name & Title)
+  // 3. à¸à¸£à¸­à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹ƒà¸™à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡ (Name & Title)
   // ----------------------------
   void _applyLocalFilters() {
     List<Sample> temp = _allSamples;
 
-    // กรองชื่อ
+    // à¸à¸£à¸­à¸‡à¸Šà¸·à¹ˆà¸­
     if (_searchName.isNotEmpty) {
       temp = temp.where((s) => 
         s.sampName.toLowerCase().contains(_searchName.toLowerCase())
       ).toList();
     }
 
-    // กรอง Title
+    // à¸à¸£à¸­à¸‡ Title
     if (_selectedTitle != null && _selectedTitle != 'All') {
       temp = temp.where((s) => 
         s.sampTitle.toLowerCase() == _selectedTitle!.toLowerCase()

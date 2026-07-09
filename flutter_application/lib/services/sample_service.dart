@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
@@ -145,7 +145,7 @@ class SampleService {
   // Raw JSON (legacy / simple usage)
   // =========================
 
-  /// ดึง Sample ทั้งหมด (raw json)
+  /// à¸”à¸¶à¸‡ Sample à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” (raw json)
   static Future<List<dynamic>?> fetchAllSamplesRaw() async {
     try {
       final resp = await http.get(
@@ -165,7 +165,7 @@ class SampleService {
     return null;
   }
 
-  /// ดึง Sample ตามชื่อ (raw json)
+  /// à¸”à¸¶à¸‡ Sample à¸•à¸²à¸¡à¸Šà¸·à¹ˆà¸­ (raw json)
   static Future<Map<String, dynamic>?> fetchSampleByNameRaw(
       String sampName) async {
     try {

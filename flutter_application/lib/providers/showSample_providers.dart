@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:example/services/sample_service.dart';
 import 'package:example/models/sample.dart';
 
@@ -8,7 +8,7 @@ class ShowsampleProviders with ChangeNotifier {
 
   bool loading = false;
 
-  /// โหลดรายการ sample (ไม่มี lab)
+  /// à¹‚à¸«à¸¥à¸”à¸£à¸²à¸¢à¸à¸²à¸£ sample (à¹„à¸¡à¹ˆà¸¡à¸µ lab)
   Future<void> loadSamples() async {
     loading = true;
     notifyListeners();
@@ -30,13 +30,13 @@ class ShowsampleProviders with ChangeNotifier {
     }
   }
 
-  /// โหลด sample รายตัว (มี lab)
+  /// à¹‚à¸«à¸¥à¸” sample à¸£à¸²à¸¢à¸•à¸±à¸§ (à¸¡à¸µ lab)
   Future<void> loadSampleDetail(String sampName) async {
   loading = true;
   notifyListeners();
 
   try {
-    // ✅ ใช้ raw json
+    // âœ… à¹ƒà¸Šà¹‰ raw json
     final data = await SampleService.fetchSampleByNameRaw(sampName);
 
     if (data != null) {

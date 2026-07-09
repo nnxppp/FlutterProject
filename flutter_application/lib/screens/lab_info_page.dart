@@ -1,4 +1,4 @@
-
+﻿
 import 'package:example/models/labSample.dart';
 import 'package:example/screens/labShow.dart';
 import 'package:example/screens/labForm.dart';
@@ -31,18 +31,18 @@ class _LabDetailPageState extends State<LabDetailPage> {
         child: LabInfoDisplay(
           lab: _lab,
 
-          /// ⭐ ตรงนี้คือการเชื่อมปุ่ม Edit
+          /// â­ à¸•à¸£à¸‡à¸™à¸µà¹‰à¸„à¸·à¸­à¸à¸²à¸£à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸›à¸¸à¹ˆà¸¡ Edit
           onEdit: () async {
             final updatedLab = await Navigator.push<LabSample>(
               context,
               MaterialPageRoute(
                 builder: (_) => LabFormWidget(
-                  initialLab: _lab, sampleName: '', // ส่งข้อมูลเดิมไปแก้
+                  initialLab: _lab, sampleName: '', // à¸ªà¹ˆà¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹€à¸”à¸´à¸¡à¹„à¸›à¹à¸à¹‰
                 ),
               ),
             );
 
-            /// ถ้ากด save กลับมา
+            /// à¸–à¹‰à¸²à¸à¸” save à¸à¸¥à¸±à¸šà¸¡à¸²
             if (updatedLab != null) {
               setState(() {
                 _lab = updatedLab;

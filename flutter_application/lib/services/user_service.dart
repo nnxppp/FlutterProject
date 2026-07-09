@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class UserService {
@@ -8,7 +8,7 @@ class UserService {
     final response = await http.get(
       Uri.parse('$baseUrl/users/me'),
       headers: {
-        'Authorization': 'Bearer YOUR_JWT_TOKEN', // ถ้ามี auth
+        'Authorization': 'Bearer YOUR_JWT_TOKEN', // à¸–à¹‰à¸²à¸¡à¸µ auth
       },
     );
 

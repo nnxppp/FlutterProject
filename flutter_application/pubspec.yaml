@@ -25,6 +25,7 @@ dependencies:
   mobile_scanner: ^6.0.4
   http: ^1.6.0
   provider: ^6.1.2
+  google_fonts: ^6.2.1
   qr_code_scanner: ^0.4.0
   pdf: ^3.10.0
   printing: ^5.11.0
@@ -61,7 +62,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/top_login.png
-    - assets/bottom_login.png
+    - assets/bottom_login.PNG
     - assets/mccc.png
     - assets/leaf.png
     - assets/bottom_menu.png

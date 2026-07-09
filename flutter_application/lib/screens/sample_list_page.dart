@@ -1,4 +1,4 @@
-import 'package:example/screens/mainShow.dart' show MainShowPage;
+﻿import 'package:example/screens/mainShow.dart' show MainShowPage;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,10 +10,10 @@ import '../services/sample_service.dart';
 import '../widgets/sample_card.dart';
 
 class SampleListPage extends StatefulWidget {
-  // 1. เพิ่มบรรทัดนี้: ตัวแปรรับ Callback
+  // 1. à¹€à¸žà¸´à¹ˆà¸¡à¸šà¸£à¸£à¸—à¸±à¸”à¸™à¸µà¹‰: à¸•à¸±à¸§à¹à¸›à¸£à¸£à¸±à¸š Callback
   final Function(Widget?)? onPageChange; 
 
-  // 2. เพิ่มใน Constructor: this.onPageChange
+  // 2. à¹€à¸žà¸´à¹ˆà¸¡à¹ƒà¸™ Constructor: this.onPageChange
   const SampleListPage({
     super.key, 
     this.onPageChange, 
@@ -55,20 +55,17 @@ class _SampleListPageState extends State<SampleListPage> {
 
   // provinces filter removed
 
-  static const _gray = Color(0xFFE8F3EE);
-  static const _green = Color(0xFF006A4E);
   static const Color kBgGreen = Color(0xFFF4F9F4);
-  static const Color kPrimaryGreen = Color(0xFF006A4E);
-  static const Color kSoftGreen = Color(0xFF4CAF8E);
+  static const Color kPrimaryGreen = Color(0xFF018051);
 
 
 
   InputDecoration _fieldDecoration(String label, {IconData? icon}) =>
       InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Color(0xFF006A4E), fontSize: 12),
+        labelStyle: const TextStyle(color: Color(0xFF018051), fontSize: 12),
         prefixIcon:
-            icon != null ? Icon(icon, color: Color(0xFF006A4E), size: 18) : null,
+            icon != null ? Icon(icon, color: Color(0xFF018051), size: 18) : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide.none,
@@ -97,9 +94,9 @@ class _SampleListPageState extends State<SampleListPage> {
   Future<void> _initData() async {
     await _loadUserProfile();
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
+    final token = prefs.getString('auth_token'); // âœ… key à¸•à¸£à¸‡à¸à¸±à¸š LoginPage
 
-    // โหลดรายชื่อ collectors (จาก service)
+    // à¹‚à¸«à¸¥à¸”à¸£à¸²à¸¢à¸Šà¸·à¹ˆà¸­ collectors (à¸ˆà¸²à¸ service)
     try {
       final collectors = await SampleService.fetchCollectors(token);
       if (mounted) setState(() => _collectors = collectors);
@@ -107,7 +104,7 @@ class _SampleListPageState extends State<SampleListPage> {
       debugPrint('Error loading collectors: $e');
     }
 
-    // โหลดตัวอย่างตาม filter เริ่มต้น
+    // à¹‚à¸«à¸¥à¸”à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡à¸•à¸²à¸¡ filter à¹€à¸£à¸´à¹ˆà¸¡à¸•à¹‰à¸™
     await _fetchAndApplySamples(token);
   }
 
@@ -162,7 +159,7 @@ class _SampleListPageState extends State<SampleListPage> {
       List<Sample> samples, String? token) async {
     for (final s in samples) {
       final id = s.id;
-      if (id == null) continue;
+      if (id.isEmpty) continue;
       if (_sampleDetails.containsKey(id)) continue;
       try {
         final dynamic detailsRaw =
@@ -173,7 +170,7 @@ class _SampleListPageState extends State<SampleListPage> {
           json = detailsRaw;
         } else if (detailsRaw is Sample) {
           try {
-            final dynamic maybe = (detailsRaw as Sample).toJson();
+            final dynamic maybe = detailsRaw.toJson();
             if (maybe is Map<String, dynamic>) json = maybe;
           } catch (_) {
             json = null;
@@ -196,13 +193,13 @@ class _SampleListPageState extends State<SampleListPage> {
         try {
           final List<String> values = [];
 
-          final name = (s.sampName ?? '');
-          final title = (s.sampTitle ?? '');
+          final name = s.sampName;
+          final title = s.sampTitle;
           if (name.isNotEmpty) values.add(name);
           if (title.isNotEmpty) values.add(title);
 
           // prefer cached full details when available
-          final details = (s.id != null) ? _sampleDetails[s.id!] : null;
+          final details = _sampleDetails[s.id];
 
           // sample_info from cached JSON only
           final sampleInfo = details != null
@@ -211,12 +208,12 @@ class _SampleListPageState extends State<SampleListPage> {
               : null;
           if (sampleInfo != null) {
             final org = sampleInfo['organism'] ??
-                sampleInfo['Organism']; //filterหาชื่อเชื้อจุลินทรีย์
+                sampleInfo['Organism']; //filterà¸«à¸²à¸Šà¸·à¹ˆà¸­à¹€à¸Šà¸·à¹‰à¸­à¸ˆà¸¸à¸¥à¸´à¸™à¸—à¸£à¸µà¸¢à¹Œ
             if (org != null) values.add(org.toString());
           }
 
           // environment_info from cached JSON only
-          //filterหาจังหวัดที่เก็บตัวอย่าง
+          //filterà¸«à¸²à¸ˆà¸±à¸‡à¸«à¸§à¸±à¸”à¸—à¸µà¹ˆà¹€à¸à¹‡à¸šà¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡
           final env = details != null
               ? (details['environment_info'] ?? details['environmentInfo'])
                   as Map<String, dynamic>?
@@ -224,15 +221,19 @@ class _SampleListPageState extends State<SampleListPage> {
           if (env != null) {
             final addr = env['address'];
             if (addr is Map) {
-              if (addr['district'] != null)
+              if (addr['district'] != null) {
                 values.add(addr['district'].toString());
-              if (addr['subdistrict'] != null)
+              }
+              if (addr['subdistrict'] != null) {
                 values.add(addr['subdistrict'].toString());
-              if (addr['province'] != null)
+              }
+              if (addr['province'] != null) {
                 values.add(addr['province'].toString());
+              }
             }
-            if (env['env_medium'] != null)
+            if (env['env_medium'] != null) {
               values.add(env['env_medium'].toString());
+            }
           }
 
           return values.any((v) => v.toLowerCase().contains(q));
@@ -245,7 +246,7 @@ class _SampleListPageState extends State<SampleListPage> {
     if (_selectedTitle != 'All') {
       temp = temp
           .where((s) =>
-              (s.sampTitle ?? '').toLowerCase() == _selectedTitle.toLowerCase())
+              s.sampTitle.toLowerCase() == _selectedTitle.toLowerCase())
           .toList();
     }
 
@@ -264,7 +265,7 @@ class _SampleListPageState extends State<SampleListPage> {
       // province cleared when filter removed
     });
     SharedPreferences.getInstance().then((prefs) {
-      final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
+      final token = prefs.getString('auth_token'); // âœ… key à¸•à¸£à¸‡à¸à¸±à¸š LoginPage
 
       _fetchAndApplySamples(token);
     });
@@ -281,20 +282,20 @@ class _SampleListPageState extends State<SampleListPage> {
     return Scaffold(
       backgroundColor: kBgGreen,
       
-      // === แก้ไข AppBar ตรงนี้ ===
+      // === à¹à¸à¹‰à¹„à¸‚ AppBar à¸•à¸£à¸‡à¸™à¸µà¹‰ ===
       appBar: AppBar(
         backgroundColor: kPrimaryGreen,
         foregroundColor: Colors.white,
-        // toolbarHeight: 80, // <--- 1. ลบบรรทัดนี้ทิ้ง (เพื่อให้ใช้ความสูงมาตรฐาน)
+        // toolbarHeight: 80, // <--- 1. à¸¥à¸šà¸šà¸£à¸£à¸—à¸±à¸”à¸™à¸µà¹‰à¸—à¸´à¹‰à¸‡ (à¹€à¸žà¸·à¹ˆà¸­à¹ƒà¸«à¹‰à¹ƒà¸Šà¹‰à¸„à¸§à¸²à¸¡à¸ªà¸¹à¸‡à¸¡à¸²à¸•à¸£à¸à¸²à¸™)
         centerTitle: true,
         
-        // 2. ปรับ Title ให้เป็น Text ธรรมดา ไม่ต้องใช้ Column
+        // 2. à¸›à¸£à¸±à¸š Title à¹ƒà¸«à¹‰à¹€à¸›à¹‡à¸™ Text à¸˜à¸£à¸£à¸¡à¸”à¸² à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¹ƒà¸Šà¹‰ Column
         title: const Text(
           'Sample List',
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 20, // ลดขนาดลงนิดนึงให้พอดีกับมาตรฐาน (หรือใช้ 22 ตามเดิมก็ได้)
+            fontSize: 20, // à¸¥à¸”à¸‚à¸™à¸²à¸”à¸¥à¸‡à¸™à¸´à¸”à¸™à¸¶à¸‡à¹ƒà¸«à¹‰à¸žà¸­à¸”à¸µà¸à¸±à¸šà¸¡à¸²à¸•à¸£à¸à¸²à¸™ (à¸«à¸£à¸·à¸­à¹ƒà¸Šà¹‰ 22 à¸•à¸²à¸¡à¹€à¸”à¸´à¸¡à¸à¹‡à¹„à¸”à¹‰)
           ),
         ),
         elevation: 2,
@@ -303,12 +304,12 @@ class _SampleListPageState extends State<SampleListPage> {
         userName: _userName,
         userEmail: _userEmail,
         activePage: "Search",
-        // เพิ่มบรรทัดนี้ครับ 👇
+        // à¹€à¸žà¸´à¹ˆà¸¡à¸šà¸£à¸£à¸—à¸±à¸”à¸™à¸µà¹‰à¸„à¸£à¸±à¸š ðŸ‘‡
         onMenuTap: (targetWidget) {
-          // 1. ปิด Drawer ของหน้านี้ก่อน (เพราะมันเด้งมาทับหน้าจอ)
+          // 1. à¸›à¸´à¸” Drawer à¸‚à¸­à¸‡à¸«à¸™à¹‰à¸²à¸™à¸µà¹‰à¸à¹ˆà¸­à¸™ (à¹€à¸žà¸£à¸²à¸°à¸¡à¸±à¸™à¹€à¸”à¹‰à¸‡à¸¡à¸²à¸—à¸±à¸šà¸«à¸™à¹‰à¸²à¸ˆà¸­)
           Navigator.pop(context); 
 
-          // 2. ถ้ามีฟังก์ชันส่งค่ากลับ (callback) ให้เรียกใช้มัน
+          // 2. à¸–à¹‰à¸²à¸¡à¸µà¸Ÿà¸±à¸‡à¸à¹Œà¸Šà¸±à¸™à¸ªà¹ˆà¸‡à¸„à¹ˆà¸²à¸à¸¥à¸±à¸š (callback) à¹ƒà¸«à¹‰à¹€à¸£à¸µà¸¢à¸à¹ƒà¸Šà¹‰à¸¡à¸±à¸™
           if (widget.onPageChange != null) {
             widget.onPageChange!(targetWidget);
           }
@@ -326,19 +327,19 @@ class _SampleListPageState extends State<SampleListPage> {
                       flex: 6,
                       child: TextField(
                         controller: _searchController,
-                        // 1. กำหนดให้ปุ่ม Enter บนคีย์บอร์ดแสดงเป็นไอคอนค้นหา (เฉพาะมือถือ)
+                        // 1. à¸à¸³à¸«à¸™à¸”à¹ƒà¸«à¹‰à¸›à¸¸à¹ˆà¸¡ Enter à¸šà¸™à¸„à¸µà¸¢à¹Œà¸šà¸­à¸£à¹Œà¸”à¹à¸ªà¸”à¸‡à¹€à¸›à¹‡à¸™à¹„à¸­à¸„à¸­à¸™à¸„à¹‰à¸™à¸«à¸² (à¹€à¸‰à¸žà¸²à¸°à¸¡à¸·à¸­à¸–à¸·à¸­)
                         textInputAction: TextInputAction.search,
 
                         decoration:
                             _fieldDecoration('Search Name', icon: Icons.search),
 
-                        // 2. สั่งให้ทำงานเมื่อกด Enter
+                        // 2. à¸ªà¸±à¹ˆà¸‡à¹ƒà¸«à¹‰à¸—à¸³à¸‡à¸²à¸™à¹€à¸¡à¸·à¹ˆà¸­à¸à¸” Enter
                         onSubmitted: (value) async {
                           final prefs = await SharedPreferences.getInstance();
-                          final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
+                          final token = prefs.getString('auth_token'); // âœ… key à¸•à¸£à¸‡à¸à¸±à¸š LoginPage
 
 
-                          // Debug ให้เห็นว่ากด Enter แล้ว
+                          // Debug à¹ƒà¸«à¹‰à¹€à¸«à¹‡à¸™à¸§à¹ˆà¸²à¸à¸” Enter à¹à¸¥à¹‰à¸§
                           debugPrint('Enter key pressed searching for: $value');
 
                           await _fetchAndApplySamples(token);
@@ -451,7 +452,7 @@ class _SampleListPageState extends State<SampleListPage> {
                   child: ElevatedButton.icon(
                     onPressed: () async {
                       final prefs = await SharedPreferences.getInstance();
-                      final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
+                      final token = prefs.getString('auth_token'); // âœ… key à¸•à¸£à¸‡à¸à¸±à¸š LoginPage
 
 
                       debugPrint(
@@ -483,9 +484,9 @@ class _SampleListPageState extends State<SampleListPage> {
                       height: 35,
                       child: TextButton.icon(
                         onPressed: _clearFilters,
-                        icon: const Icon(Icons.refresh, size: 16, color: Color(0xFF006A4E)),
+                        icon: const Icon(Icons.refresh, size: 16, color: Color(0xFF018051)),
                         label: const Text("Clear All Filters",
-                            style: TextStyle(color: Color(0xFF006A4E), fontSize: 13)),
+                            style: TextStyle(color: Color(0xFF018051), fontSize: 13)),
                       ),
                     ),
                   ),
@@ -501,7 +502,7 @@ class _SampleListPageState extends State<SampleListPage> {
                             style: const TextStyle(color: Colors.red)))
                     : _displayedSamples.isEmpty
                         ? const Center(
-                            child: Text('ไม่พบข้อมูล',
+                            child: Text('à¹„à¸¡à¹ˆà¸žà¸šà¸‚à¹‰à¸­à¸¡à¸¹à¸¥',
                                 style: TextStyle(
                                     color: Colors.grey, fontSize: 16)))
                         : ListView.builder(
@@ -517,7 +518,7 @@ class _SampleListPageState extends State<SampleListPage> {
                                     context,
                                     MaterialPageRoute(
                                       builder: (_) => MainShowPage(
-                                          sampName: '${sample.sampName}'),
+                                      sampName: sample.sampName),
                                     ),
                                   );
                                 },
@@ -539,25 +540,25 @@ class _SampleListPageState extends State<SampleListPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(8),
-          // เปลี่ยนสีขอบถ้ามีการเลือกวันที่แล้ว
+          // à¹€à¸›à¸¥à¸µà¹ˆà¸¢à¸™à¸ªà¸µà¸‚à¸­à¸šà¸–à¹‰à¸²à¸¡à¸µà¸à¸²à¸£à¹€à¸¥à¸·à¸­à¸à¸§à¸±à¸™à¸—à¸µà¹ˆà¹à¸¥à¹‰à¸§
           border: date != null
-              ? Border.all(color: kPrimaryGreen) // สีเขียว _green
-              : Border.all(color: Colors.transparent), // หรือสีเทาอ่อนๆ
+              ? Border.all(color: kPrimaryGreen) // à¸ªà¸µà¹€à¸‚à¸µà¸¢à¸§ _green
+              : Border.all(color: Colors.transparent), // à¸«à¸£à¸·à¸­à¸ªà¸µà¹€à¸—à¸²à¸­à¹ˆà¸­à¸™à¹†
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // 2. แสดงชื่อ Label (เช่น Start, End)
+            // 2. à¹à¸ªà¸”à¸‡à¸Šà¸·à¹ˆà¸­ Label (à¹€à¸Šà¹ˆà¸™ Start, End)
             Text(
               label,
               style: const TextStyle(fontSize: 10, color: Colors.grey),
             ),
             const SizedBox(height: 2),
 
-            // 3. เงื่อนไขการแสดงผล: ถ้ามีวันที่โชว์วันที่, ถ้าไม่มีโชว์ไอคอน
+            // 3. à¹€à¸‡à¸·à¹ˆà¸­à¸™à¹„à¸‚à¸à¸²à¸£à¹à¸ªà¸”à¸‡à¸œà¸¥: à¸–à¹‰à¸²à¸¡à¸µà¸§à¸±à¸™à¸—à¸µà¹ˆà¹‚à¸Šà¸§à¹Œà¸§à¸±à¸™à¸—à¸µà¹ˆ, à¸–à¹‰à¸²à¹„à¸¡à¹ˆà¸¡à¸µà¹‚à¸Šà¸§à¹Œà¹„à¸­à¸„à¸­à¸™
             if (date != null)
               Text(
-                DateFormat('dd/MM/yyyy').format(date), // ปรับ format ตามชอบ
+                DateFormat('dd/MM/yyyy').format(date), // à¸›à¸£à¸±à¸š format à¸•à¸²à¸¡à¸Šà¸­à¸š
                 style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF004D40),
@@ -570,25 +571,4 @@ class _SampleListPageState extends State<SampleListPage> {
       ),
     );
   }
-
-  Widget _buildInfoRow(IconData icon, String text, Color iconColor) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 2.0),
-      child: Row(
-        children: [
-          Icon(icon, size: 14, color: iconColor),
-          const SizedBox(width: 4),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(fontSize: 12, color: Colors.grey[800]),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
-  

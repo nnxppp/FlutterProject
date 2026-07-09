@@ -39,7 +39,7 @@ class _ScanQrcodePageState extends State<ScanQrcodePage> with WidgetsBindingObse
     returnImage: false,
     autoStart: false,
   );
-  static const Color kPrimaryGreen = Color(0xFF006A4E);
+  static const Color kPrimaryGreen = Color(0xFF018051);
 
   String? scannedCode;
   String _userName = 'Loading...';

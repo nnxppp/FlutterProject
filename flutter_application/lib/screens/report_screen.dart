@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -22,7 +22,7 @@ class ReportScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Print Preview"),
-        backgroundColor: const Color(0xFF006A4E),
+        backgroundColor: const Color(0xFF018051),
         foregroundColor: Colors.white,
       ),
       body: PdfPreview(
@@ -38,12 +38,12 @@ class ReportScreen extends StatelessWidget {
     final doc = pw.Document();
 
     // ==========================================================
-    // 1. โหลดฟอนต์ภาษาไทยจาก Google Fonts (ต้องต่อเน็ตตอนรันครั้งแรก)
+    // 1. à¹‚à¸«à¸¥à¸”à¸Ÿà¸­à¸™à¸•à¹Œà¸ à¸²à¸©à¸²à¹„à¸—à¸¢à¸ˆà¸²à¸ Google Fonts (à¸•à¹‰à¸­à¸‡à¸•à¹ˆà¸­à¹€à¸™à¹‡à¸•à¸•à¸­à¸™à¸£à¸±à¸™à¸„à¸£à¸±à¹‰à¸‡à¹à¸£à¸)
     // ==========================================================
     final ttf = await PdfGoogleFonts.sarabunRegular();
     final ttfBold = await PdfGoogleFonts.sarabunBold();
 
-    // กำหนด Style
+    // à¸à¸³à¸«à¸™à¸” Style
     final styleNormal = pw.TextStyle(font: ttf, fontSize: 10);
     final styleBold = pw.TextStyle(
         font: ttfBold, fontSize: 10, fontWeight: pw.FontWeight.bold);
@@ -106,7 +106,7 @@ class ReportScreen extends StatelessWidget {
                 child: pw.Row(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    // คอลัมน์ซ้าย
+                    // à¸„à¸­à¸¥à¸±à¸¡à¸™à¹Œà¸‹à¹‰à¸²à¸¢
                     pw.Expanded(
                       child: pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -126,7 +126,7 @@ class ReportScreen extends StatelessWidget {
                       ),
                     ),
                     pw.SizedBox(width: 20),
-                    // คอลัมน์ขวา
+                    // à¸„à¸­à¸¥à¸±à¸¡à¸™à¹Œà¸‚à¸§à¸²
                     pw.Expanded(
                       child: pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -164,7 +164,7 @@ class ReportScreen extends StatelessWidget {
               pw.SizedBox(height: 5),
 
               if (labData != null)
-                pw.Table.fromTextArray(
+                pw.TableHelper.fromTextArray(
                   border: pw.TableBorder.all(color: PdfColors.grey400),
                   headerStyle: styleBold.copyWith(color: PdfColors.white),
                   headerDecoration:
@@ -176,7 +176,7 @@ class ReportScreen extends StatelessWidget {
                     2: pw.Alignment.centerLeft,
                   },
                   headerHeight: 25,
-                  cellHeight: 25, // ลดความสูงบรรทัดให้กระชับ
+                  cellHeight: 25, // à¸¥à¸”à¸„à¸§à¸²à¸¡à¸ªà¸¹à¸‡à¸šà¸£à¸£à¸—à¸±à¸”à¹ƒà¸«à¹‰à¸à¸£à¸°à¸Šà¸±à¸š
                   columnWidths: {
                     0: const pw.FlexColumnWidth(2), // Parameter
                     1: const pw.FlexColumnWidth(1), // Result
@@ -185,10 +185,10 @@ class ReportScreen extends StatelessWidget {
                   headers: ['Parameter / Item', 'Result', 'Unit'],
                   data: [
                     // ====================================================
-                    // ตรงนี้คือการดึงค่าจาก LabSample มาโชว์ทีละบรรทัด
-                    // (ต้องแก้ให้ตรงกับ field จริงๆ ในไฟล์ labSample.dart ของคุณ)
+                    // à¸•à¸£à¸‡à¸™à¸µà¹‰à¸„à¸·à¸­à¸à¸²à¸£à¸”à¸¶à¸‡à¸„à¹ˆà¸²à¸ˆà¸²à¸ LabSample à¸¡à¸²à¹‚à¸Šà¸§à¹Œà¸—à¸µà¸¥à¸°à¸šà¸£à¸£à¸—à¸±à¸”
+                    // (à¸•à¹‰à¸­à¸‡à¹à¸à¹‰à¹ƒà¸«à¹‰à¸•à¸£à¸‡à¸à¸±à¸š field à¸ˆà¸£à¸´à¸‡à¹† à¹ƒà¸™à¹„à¸Ÿà¸¥à¹Œ labSample.dart à¸‚à¸­à¸‡à¸„à¸¸à¸“)
                     // ====================================================
-                    //['Lab ID', labData!.labId?.toString() ?? "-", '-'], // ถ้ามี field labId
+                    //['Lab ID', labData!.labId?.toString() ?? "-", '-'], // à¸–à¹‰à¸²à¸¡à¸µ field labId
                     ['pH Level', labData!.pH?.toString() ?? "-", 'pH'],
                     [
                       'Organic Carbon',
@@ -210,7 +210,7 @@ class ReportScreen extends StatelessWidget {
                       labData!.potassium?.toString() ?? "-",
                       'mg/kg'
                     ],
-                    ['Texture', labData!.texture ?? "-", '-'],
+                    ['Texture', labData!.texture, '-'],
                   ],
                 )
               else

@@ -5,34 +5,38 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:example/screens/sample_list_page.dart';
 import 'package:example/screens/scan_qrcode_page.dart';
 import 'package:example/screens/login_page.dart';
+import 'package:example/screens/home_page.dart';
 
 class MyDrawer extends StatelessWidget {
   final String userName;
   final String userEmail;
   final String activePage;
-  
+
   // ตัวแปร callback function เพื่อส่ง Widget กลับไปบอก HomePage
-  final Function(Widget?)? onMenuTap; 
+  final Function(Widget?)? onMenuTap;
 
   const MyDrawer({
     super.key,
     required this.userName,
     required this.userEmail,
     required this.activePage,
-    this.onMenuTap, 
+    this.onMenuTap,
   });
 
   // === THEME CONFIG ===
-  static const Color kPrimaryGreen = Color(0xFF006A4E);
-  static const Color kSoftGreen = Color(0xFFF4F9F4);
-  static const Color kCardGreen = Color(0xFFE8F3EE);
+  static const Color kPrimaryGreen =
+      Color(0xFF018051); // สีส่วนหัว (Header) ให้เข้มตาม AppBar
+  static const Color kSoftGreen =
+      Color(0xFFF4F9F4); // สีพื้นหลังด้านล่าง (กลับไปใช้อันเก่าที่สว่าง)
+  static const Color kCardGreen =
+      Color(0xFFE8F3EE); // สีปุ่มเวลาถูกเลือก (อันเก่า)
 
   // --- ฟังก์ชันนำทาง ---
   void _navigate(String pageName, Widget? targetWidget) {
     // ส่งค่ากลับไปที่ HomePage ทันที (ไม่ต้องเช็ค activePage เพื่อกันปุ่มค้าง)
     if (onMenuTap != null) {
-      onMenuTap!(targetWidget); 
-    } 
+      onMenuTap!(targetWidget);
+    }
   }
 
   // --- Logout ---
@@ -43,7 +47,7 @@ class MyDrawer extends StatelessWidget {
     if (context.mounted) {
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const LoginPage()),
+        MaterialPageRoute(builder: (_) => const HomePage()),
         (route) => false,
       );
     }
@@ -54,7 +58,7 @@ class MyDrawer extends StatelessWidget {
     // 1. ใช้ SizedBox เพื่อล็อคความกว้าง ไม่ให้ Drawer เต็มจอ
     return SizedBox(
       width: 300, // กำหนดความกว้างมาตรฐาน (ปรับเลขนี้ได้ถ้าอยากได้กว้าง/แคบ)
-      
+
       // 2. สำคัญมาก! ต้องหุ้มด้วย Material เพื่อให้ปุ่มกดได้ (รับ Touch Event)
       child: Material(
         color: kSoftGreen, // ใส่สีพื้นหลังตรงนี้
@@ -92,7 +96,7 @@ class MyDrawer extends StatelessWidget {
               icon: Icons.home,
               title: 'Home',
               isActive: activePage == 'Home',
-              onTap: () => _navigate('Home', null), 
+              onTap: () => _navigate('Home', null),
             ),
 
             // ===== Search =====
@@ -114,7 +118,7 @@ class MyDrawer extends StatelessWidget {
             ),
 
             const Spacer(),
-            const Divider(color: Colors.grey), 
+            const Divider(color: Colors.grey),
 
             // ===== Logout =====
             ListTile(

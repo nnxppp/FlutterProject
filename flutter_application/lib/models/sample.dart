@@ -1,9 +1,8 @@
-// sample.dart
-import 'dart:convert';
+﻿// sample.dart
 import 'package:example/models/labSample.dart';
 
 /// =======================
-/// Simple Sample (สำหรับ list / search / preview)
+/// Simple Sample (à¸ªà¸³à¸«à¸£à¸±à¸š list / search / preview)
 /// =======================
 class Sample {
   final String id;

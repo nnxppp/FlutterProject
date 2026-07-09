@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -25,14 +25,14 @@ class _LabFormWidgetState extends State<LabFormWidget> {
   static const baseUrl = 'https://mccc-api.onrender.com';
 
   // ?? MCCC GREEN
-  static const Color primaryGreen = Color(0xFF0B5D4A);
+  static const Color primaryGreen = Color(0xFF018051);
   static const Color accentGreen = Color(0xFF1D7A62);
   static const Color softGreen = Color(0xFFF2F7F4);
   static const Color cardGreen = Color(0xFFF7FBF8);
   static const Color borderGreen = Color(0xFFD8E6DE);
   static const Color textDark = Color(0xFF14352B);
 
-  // ───────── Controllers ─────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ Controllers â”€â”€â”€â”€â”€â”€â”€â”€â”€
   final pHCtrl = TextEditingController();
   final orgCCtrl = TextEditingController();
   final nCtrl = TextEditingController();
@@ -44,7 +44,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
 
   bool get isEdit => widget.initialLab != null;
 
-  // ───────── Init ─────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ Init â”€â”€â”€â”€â”€â”€â”€â”€â”€
   @override
   void initState() {
     super.initState();
@@ -87,7 +87,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
     });
   }
 
-  // ───────── Save ─────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ Save â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> _saveLab() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
@@ -145,9 +145,9 @@ class _LabFormWidgetState extends State<LabFormWidget> {
 
       if (mounted) {
         if (widget.onSaved != null) {
-          widget.onSaved!(lab); // ใช้ใน Tab
+          widget.onSaved!(lab); // à¹ƒà¸Šà¹‰à¹ƒà¸™ Tab
         } else {
-          Navigator.pop(context, lab); // ใช้กับ push
+          Navigator.pop(context, lab); // à¹ƒà¸Šà¹‰à¸à¸±à¸š push
         }
       }
     } catch (e) {
@@ -160,13 +160,13 @@ class _LabFormWidgetState extends State<LabFormWidget> {
         .showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  // ───────── UI ─────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ UI â”€â”€â”€â”€â”€â”€â”€â”€â”€
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: softGreen,
       appBar: AppBar(
-        automaticallyImplyLeading: true, // ❌ ไม่มีปุ่มย้อนกลับ
+        automaticallyImplyLeading: true, // âŒ à¹„à¸¡à¹ˆà¸¡à¸µà¸›à¸¸à¹ˆà¸¡à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸š
         title: Text(isEdit ? "Edit Lab Data" : "Add Lab Data"),
         backgroundColor: primaryGreen,
         foregroundColor: Colors.white,
@@ -232,7 +232,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
     );
   }
 
-  // ───────── Widgets ─────────
+  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ Widgets â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Widget _sectionCard({
     required String title,
     required List<Widget> children,
