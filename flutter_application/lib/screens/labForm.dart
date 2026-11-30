@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,7 +32,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
   static const Color borderGreen = Color(0xFFD8E6DE);
   static const Color textDark = Color(0xFF14352B);
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ Controllers â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ───────── Controllers ─────────
   final pHCtrl = TextEditingController();
   final orgCCtrl = TextEditingController();
   final nCtrl = TextEditingController();
@@ -44,7 +44,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
 
   bool get isEdit => widget.initialLab != null;
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ Init â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ───────── Init ─────────
   @override
   void initState() {
     super.initState();
@@ -87,7 +87,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
     });
   }
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ Save â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ───────── Save ─────────
   Future<void> _saveLab() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
@@ -145,9 +145,9 @@ class _LabFormWidgetState extends State<LabFormWidget> {
 
       if (mounted) {
         if (widget.onSaved != null) {
-          widget.onSaved!(lab); // à¹ƒà¸Šà¹‰à¹ƒà¸™ Tab
+          widget.onSaved!(lab); // ใช้ใน Tab
         } else {
-          Navigator.pop(context, lab); // à¹ƒà¸Šà¹‰à¸à¸±à¸š push
+          Navigator.pop(context, lab); // ใช้กับ push
         }
       }
     } catch (e) {
@@ -160,13 +160,13 @@ class _LabFormWidgetState extends State<LabFormWidget> {
         .showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ UI â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ───────── UI ─────────
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: softGreen,
       appBar: AppBar(
-        automaticallyImplyLeading: true, // âŒ à¹„à¸¡à¹ˆà¸¡à¸µà¸›à¸¸à¹ˆà¸¡à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸š
+        automaticallyImplyLeading: true, // ❌ ไม่มีปุ่มย้อนกลับ
         title: Text(isEdit ? "Edit Lab Data" : "Add Lab Data"),
         backgroundColor: primaryGreen,
         foregroundColor: Colors.white,
@@ -232,7 +232,7 @@ class _LabFormWidgetState extends State<LabFormWidget> {
     );
   }
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€ Widgets â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // ───────── Widgets ─────────
   Widget _sectionCard({
     required String title,
     required List<Widget> children,

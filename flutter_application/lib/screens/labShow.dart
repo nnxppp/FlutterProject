@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:example/models/labSample.dart';
 
 class LabInfoDisplay extends StatelessWidget {
@@ -32,7 +32,7 @@ class LabInfoDisplay extends StatelessWidget {
 
     return Card(
       elevation: 4,
-      color: surfaceGreen, // ðŸŒ¿ à¹€à¸‚à¸µà¸¢à¸§à¸­à¹ˆà¸­à¸™
+      color: surfaceGreen, // 🌿 เขียวอ่อน
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
       ),
@@ -93,7 +93,7 @@ class LabInfoDisplay extends StatelessWidget {
       style: TextStyle(
         fontSize: 17,
         fontWeight: FontWeight.w700,
-        color: accentGreen, // ðŸŒ¿ à¹€à¸‚à¸µà¸¢à¸§à¸à¸¥à¸²à¸‡
+        color: accentGreen, // 🌿 เขียวกลาง
       ),
     );
   }

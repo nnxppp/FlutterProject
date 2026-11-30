@@ -1,4 +1,4 @@
-﻿import 'dart:math' as math;
+import 'dart:math' as math;
 import 'package:example/models/labSample.dart';
 import 'package:example/screens/labForm.dart';
 import 'package:example/screens/labShow.dart';
@@ -172,11 +172,11 @@ class _MainShowPageState extends State<MainShowPage>
 
     return LayoutBuilder(
       builder: (context, c) {
-        // à¹ƒà¸«à¹‰à¸£à¸¹à¸›à¸”à¸¹à¸ªà¸¡à¸ªà¹ˆà¸§à¸™à¸‚à¸¶à¹‰à¸™ (à¹„à¸¡à¹ˆà¸¢à¸²à¸§à¹à¸šà¸™à¹€à¸à¸´à¸™)
+        // ให้รูปดูสมส่วนขึ้น (ไม่ยาวแบนเกิน)
         final double targetHeight =
             math.max(220, math.min(c.maxWidth / 1.33, 360)); // ~4:3
         return SizedBox(
-          height: targetHeight, // à¸ªà¸¹à¸‡à¸žà¸­à¸”à¸µ à¹„à¸¡à¹ˆà¹ƒà¸«à¸à¹ˆà¹€à¸à¸´à¸™
+          height: targetHeight, // สูงพอดี ไม่ใหญ่เกิน
           child: Stack(
             children: [
               PageView.builder(
@@ -397,7 +397,7 @@ class _MainShowPageState extends State<MainShowPage>
                   Icon(Icons.science, color: primaryGreen, size: 42),
                   const SizedBox(height: 12),
                   Text(
-                    "à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸‚à¹‰à¸­à¸¡à¸¹à¸¥ Lab",
+                    "ยังไม่มีข้อมูล Lab",
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -406,7 +406,7 @@ class _MainShowPageState extends State<MainShowPage>
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    "à¸à¸”à¸›à¸¸à¹ˆà¸¡à¸”à¹‰à¸²à¸™à¸¥à¹ˆà¸²à¸‡à¹€à¸žà¸·à¹ˆà¸­à¹„à¸›à¸à¸£à¸­à¸à¸‚à¹‰à¸­à¸¡à¸¹à¸¥",
+                    "กดปุ่มด้านล่างเพื่อไปกรอกข้อมูล",
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
@@ -427,7 +427,7 @@ class _MainShowPageState extends State<MainShowPage>
                         }
                       },
                       icon: const Icon(Icons.add),
-                      label: const Text("à¹€à¸žà¸´à¹ˆà¸¡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ Lab"),
+                      label: const Text("เพิ่มข้อมูล Lab"),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryGreen,
                         foregroundColor: Colors.white,
@@ -480,10 +480,10 @@ class _MainShowPageState extends State<MainShowPage>
         backgroundColor: softGreen,
         appBar: AppBar(
           backgroundColor: primaryGreen,
-          title: Text("à¸£à¸²à¸¢à¸¥à¸°à¹€à¸­à¸µà¸¢à¸” ${widget.sampName}"),
+          title: Text("รายละเอียด ${widget.sampName}"),
           actions: [
-            // ================== à¸›à¸¸à¹ˆà¸¡ PRINT ==================
-            // à¹ƒà¸Šà¹‰ Consumer à¹€à¸žà¸·à¹ˆà¸­à¸”à¸¶à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸›à¸±à¸ˆà¸ˆà¸¸à¸šà¸±à¸™à¸ˆà¸²à¸ Provider
+            // ================== ปุ่ม PRINT ==================
+            // ใช้ Consumer เพื่อดึงข้อมูลปัจจุบันจาก Provider
             Consumer<ShowsampleProviders>(
               builder: (context, provider, child) {
                 return IconButton(
@@ -496,7 +496,7 @@ class _MainShowPageState extends State<MainShowPage>
                         MaterialPageRoute(
                           builder: (context) => ReportScreen(
                             sampleData: provider.selectedSample!,
-                            // à¸ªà¹ˆà¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ Lab à¸—à¸µà¹ˆà¹€à¸à¹‡à¸šà¹„à¸§à¹‰à¹ƒà¸™ State à¸‚à¸­à¸‡à¸«à¸™à¹‰à¸²à¸™à¸µà¹‰à¹„à¸›à¸”à¹‰à¸§à¸¢
+                            // ส่งข้อมูล Lab ที่เก็บไว้ใน State ของหน้านี้ไปด้วย
                             labData: labData, 
                           ),
                         ),
@@ -541,7 +541,7 @@ class _MainShowPageState extends State<MainShowPage>
               return const Center(child: CircularProgressIndicator());
             }
             if (p.selectedSample == null) {
-              return const Center(child: Text("à¹„à¸¡à¹ˆà¸žà¸šà¸‚à¹‰à¸­à¸¡à¸¹à¸¥"));
+              return const Center(child: Text("ไม่พบข้อมูล"));
             }
             return TabBarView(
               children: [

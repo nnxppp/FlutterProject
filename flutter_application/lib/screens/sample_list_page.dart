@@ -1,4 +1,4 @@
-﻿import 'package:example/screens/mainShow.dart' show MainShowPage;
+import 'package:example/screens/mainShow.dart' show MainShowPage;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,10 +10,10 @@ import '../services/sample_service.dart';
 import '../widgets/sample_card.dart';
 
 class SampleListPage extends StatefulWidget {
-  // 1. à¹€à¸žà¸´à¹ˆà¸¡à¸šà¸£à¸£à¸—à¸±à¸”à¸™à¸µà¹‰: à¸•à¸±à¸§à¹à¸›à¸£à¸£à¸±à¸š Callback
+  // 1. เพิ่มบรรทัดนี้: ตัวแปรรับ Callback
   final Function(Widget?)? onPageChange; 
 
-  // 2. à¹€à¸žà¸´à¹ˆà¸¡à¹ƒà¸™ Constructor: this.onPageChange
+  // 2. เพิ่มใน Constructor: this.onPageChange
   const SampleListPage({
     super.key, 
     this.onPageChange, 
@@ -94,9 +94,9 @@ class _SampleListPageState extends State<SampleListPage> {
   Future<void> _initData() async {
     await _loadUserProfile();
     final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('auth_token'); // âœ… key à¸•à¸£à¸‡à¸à¸±à¸š LoginPage
+    final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
 
-    // à¹‚à¸«à¸¥à¸”à¸£à¸²à¸¢à¸Šà¸·à¹ˆà¸­ collectors (à¸ˆà¸²à¸ service)
+    // โหลดรายชื่อ collectors (จาก service)
     try {
       final collectors = await SampleService.fetchCollectors(token);
       if (mounted) setState(() => _collectors = collectors);
@@ -104,7 +104,7 @@ class _SampleListPageState extends State<SampleListPage> {
       debugPrint('Error loading collectors: $e');
     }
 
-    // à¹‚à¸«à¸¥à¸”à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡à¸•à¸²à¸¡ filter à¹€à¸£à¸´à¹ˆà¸¡à¸•à¹‰à¸™
+    // โหลดตัวอย่างตาม filter เริ่มต้น
     await _fetchAndApplySamples(token);
   }
 
@@ -208,12 +208,12 @@ class _SampleListPageState extends State<SampleListPage> {
               : null;
           if (sampleInfo != null) {
             final org = sampleInfo['organism'] ??
-                sampleInfo['Organism']; //filterà¸«à¸²à¸Šà¸·à¹ˆà¸­à¹€à¸Šà¸·à¹‰à¸­à¸ˆà¸¸à¸¥à¸´à¸™à¸—à¸£à¸µà¸¢à¹Œ
+                sampleInfo['Organism']; //filterหาชื่อเชื้อจุลินทรีย์
             if (org != null) values.add(org.toString());
           }
 
           // environment_info from cached JSON only
-          //filterà¸«à¸²à¸ˆà¸±à¸‡à¸«à¸§à¸±à¸”à¸—à¸µà¹ˆà¹€à¸à¹‡à¸šà¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡
+          //filterหาจังหวัดที่เก็บตัวอย่าง
           final env = details != null
               ? (details['environment_info'] ?? details['environmentInfo'])
                   as Map<String, dynamic>?
@@ -265,7 +265,7 @@ class _SampleListPageState extends State<SampleListPage> {
       // province cleared when filter removed
     });
     SharedPreferences.getInstance().then((prefs) {
-      final token = prefs.getString('auth_token'); // âœ… key à¸•à¸£à¸‡à¸à¸±à¸š LoginPage
+      final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
 
       _fetchAndApplySamples(token);
     });
@@ -282,20 +282,20 @@ class _SampleListPageState extends State<SampleListPage> {
     return Scaffold(
       backgroundColor: kBgGreen,
       
-      // === à¹à¸à¹‰à¹„à¸‚ AppBar à¸•à¸£à¸‡à¸™à¸µà¹‰ ===
+      // === แก้ไข AppBar ตรงนี้ ===
       appBar: AppBar(
         backgroundColor: kPrimaryGreen,
         foregroundColor: Colors.white,
-        // toolbarHeight: 80, // <--- 1. à¸¥à¸šà¸šà¸£à¸£à¸—à¸±à¸”à¸™à¸µà¹‰à¸—à¸´à¹‰à¸‡ (à¹€à¸žà¸·à¹ˆà¸­à¹ƒà¸«à¹‰à¹ƒà¸Šà¹‰à¸„à¸§à¸²à¸¡à¸ªà¸¹à¸‡à¸¡à¸²à¸•à¸£à¸à¸²à¸™)
+        // toolbarHeight: 80, // <--- 1. ลบบรรทัดนี้ทิ้ง (เพื่อให้ใช้ความสูงมาตรฐาน)
         centerTitle: true,
         
-        // 2. à¸›à¸£à¸±à¸š Title à¹ƒà¸«à¹‰à¹€à¸›à¹‡à¸™ Text à¸˜à¸£à¸£à¸¡à¸”à¸² à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¹ƒà¸Šà¹‰ Column
+        // 2. ปรับ Title ให้เป็น Text ธรรมดา ไม่ต้องใช้ Column
         title: const Text(
           'Sample List',
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 20, // à¸¥à¸”à¸‚à¸™à¸²à¸”à¸¥à¸‡à¸™à¸´à¸”à¸™à¸¶à¸‡à¹ƒà¸«à¹‰à¸žà¸­à¸”à¸µà¸à¸±à¸šà¸¡à¸²à¸•à¸£à¸à¸²à¸™ (à¸«à¸£à¸·à¸­à¹ƒà¸Šà¹‰ 22 à¸•à¸²à¸¡à¹€à¸”à¸´à¸¡à¸à¹‡à¹„à¸”à¹‰)
+            fontSize: 20, // ลดขนาดลงนิดนึงให้พอดีกับมาตรฐาน (หรือใช้ 22 ตามเดิมก็ได้)
           ),
         ),
         elevation: 2,
@@ -304,12 +304,12 @@ class _SampleListPageState extends State<SampleListPage> {
         userName: _userName,
         userEmail: _userEmail,
         activePage: "Search",
-        // à¹€à¸žà¸´à¹ˆà¸¡à¸šà¸£à¸£à¸—à¸±à¸”à¸™à¸µà¹‰à¸„à¸£à¸±à¸š ðŸ‘‡
+        // เพิ่มบรรทัดนี้ครับ 👇
         onMenuTap: (targetWidget) {
-          // 1. à¸›à¸´à¸” Drawer à¸‚à¸­à¸‡à¸«à¸™à¹‰à¸²à¸™à¸µà¹‰à¸à¹ˆà¸­à¸™ (à¹€à¸žà¸£à¸²à¸°à¸¡à¸±à¸™à¹€à¸”à¹‰à¸‡à¸¡à¸²à¸—à¸±à¸šà¸«à¸™à¹‰à¸²à¸ˆà¸­)
+          // 1. ปิด Drawer ของหน้านี้ก่อน (เพราะมันเด้งมาทับหน้าจอ)
           Navigator.pop(context); 
 
-          // 2. à¸–à¹‰à¸²à¸¡à¸µà¸Ÿà¸±à¸‡à¸à¹Œà¸Šà¸±à¸™à¸ªà¹ˆà¸‡à¸„à¹ˆà¸²à¸à¸¥à¸±à¸š (callback) à¹ƒà¸«à¹‰à¹€à¸£à¸µà¸¢à¸à¹ƒà¸Šà¹‰à¸¡à¸±à¸™
+          // 2. ถ้ามีฟังก์ชันส่งค่ากลับ (callback) ให้เรียกใช้มัน
           if (widget.onPageChange != null) {
             widget.onPageChange!(targetWidget);
           }
@@ -327,19 +327,19 @@ class _SampleListPageState extends State<SampleListPage> {
                       flex: 6,
                       child: TextField(
                         controller: _searchController,
-                        // 1. à¸à¸³à¸«à¸™à¸”à¹ƒà¸«à¹‰à¸›à¸¸à¹ˆà¸¡ Enter à¸šà¸™à¸„à¸µà¸¢à¹Œà¸šà¸­à¸£à¹Œà¸”à¹à¸ªà¸”à¸‡à¹€à¸›à¹‡à¸™à¹„à¸­à¸„à¸­à¸™à¸„à¹‰à¸™à¸«à¸² (à¹€à¸‰à¸žà¸²à¸°à¸¡à¸·à¸­à¸–à¸·à¸­)
+                        // 1. กำหนดให้ปุ่ม Enter บนคีย์บอร์ดแสดงเป็นไอคอนค้นหา (เฉพาะมือถือ)
                         textInputAction: TextInputAction.search,
 
                         decoration:
                             _fieldDecoration('Search Name', icon: Icons.search),
 
-                        // 2. à¸ªà¸±à¹ˆà¸‡à¹ƒà¸«à¹‰à¸—à¸³à¸‡à¸²à¸™à¹€à¸¡à¸·à¹ˆà¸­à¸à¸” Enter
+                        // 2. สั่งให้ทำงานเมื่อกด Enter
                         onSubmitted: (value) async {
                           final prefs = await SharedPreferences.getInstance();
-                          final token = prefs.getString('auth_token'); // âœ… key à¸•à¸£à¸‡à¸à¸±à¸š LoginPage
+                          final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
 
 
-                          // Debug à¹ƒà¸«à¹‰à¹€à¸«à¹‡à¸™à¸§à¹ˆà¸²à¸à¸” Enter à¹à¸¥à¹‰à¸§
+                          // Debug ให้เห็นว่ากด Enter แล้ว
                           debugPrint('Enter key pressed searching for: $value');
 
                           await _fetchAndApplySamples(token);
@@ -452,7 +452,7 @@ class _SampleListPageState extends State<SampleListPage> {
                   child: ElevatedButton.icon(
                     onPressed: () async {
                       final prefs = await SharedPreferences.getInstance();
-                      final token = prefs.getString('auth_token'); // âœ… key à¸•à¸£à¸‡à¸à¸±à¸š LoginPage
+                      final token = prefs.getString('auth_token'); // ✅ key ตรงกับ LoginPage
 
 
                       debugPrint(
@@ -502,7 +502,7 @@ class _SampleListPageState extends State<SampleListPage> {
                             style: const TextStyle(color: Colors.red)))
                     : _displayedSamples.isEmpty
                         ? const Center(
-                            child: Text('à¹„à¸¡à¹ˆà¸žà¸šà¸‚à¹‰à¸­à¸¡à¸¹à¸¥',
+                            child: Text('ไม่พบข้อมูล',
                                 style: TextStyle(
                                     color: Colors.grey, fontSize: 16)))
                         : ListView.builder(
@@ -540,25 +540,25 @@ class _SampleListPageState extends State<SampleListPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(8),
-          // à¹€à¸›à¸¥à¸µà¹ˆà¸¢à¸™à¸ªà¸µà¸‚à¸­à¸šà¸–à¹‰à¸²à¸¡à¸µà¸à¸²à¸£à¹€à¸¥à¸·à¸­à¸à¸§à¸±à¸™à¸—à¸µà¹ˆà¹à¸¥à¹‰à¸§
+          // เปลี่ยนสีขอบถ้ามีการเลือกวันที่แล้ว
           border: date != null
-              ? Border.all(color: kPrimaryGreen) // à¸ªà¸µà¹€à¸‚à¸µà¸¢à¸§ _green
-              : Border.all(color: Colors.transparent), // à¸«à¸£à¸·à¸­à¸ªà¸µà¹€à¸—à¸²à¸­à¹ˆà¸­à¸™à¹†
+              ? Border.all(color: kPrimaryGreen) // สีเขียว _green
+              : Border.all(color: Colors.transparent), // หรือสีเทาอ่อนๆ
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // 2. à¹à¸ªà¸”à¸‡à¸Šà¸·à¹ˆà¸­ Label (à¹€à¸Šà¹ˆà¸™ Start, End)
+            // 2. แสดงชื่อ Label (เช่น Start, End)
             Text(
               label,
               style: const TextStyle(fontSize: 10, color: Colors.grey),
             ),
             const SizedBox(height: 2),
 
-            // 3. à¹€à¸‡à¸·à¹ˆà¸­à¸™à¹„à¸‚à¸à¸²à¸£à¹à¸ªà¸”à¸‡à¸œà¸¥: à¸–à¹‰à¸²à¸¡à¸µà¸§à¸±à¸™à¸—à¸µà¹ˆà¹‚à¸Šà¸§à¹Œà¸§à¸±à¸™à¸—à¸µà¹ˆ, à¸–à¹‰à¸²à¹„à¸¡à¹ˆà¸¡à¸µà¹‚à¸Šà¸§à¹Œà¹„à¸­à¸„à¸­à¸™
+            // 3. เงื่อนไขการแสดงผล: ถ้ามีวันที่โชว์วันที่, ถ้าไม่มีโชว์ไอคอน
             if (date != null)
               Text(
-                DateFormat('dd/MM/yyyy').format(date), // à¸›à¸£à¸±à¸š format à¸•à¸²à¸¡à¸Šà¸­à¸š
+                DateFormat('dd/MM/yyyy').format(date), // ปรับ format ตามชอบ
                 style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF004D40),
