@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io'; 
-import 'dart:typed_data';
-import 'package:example/screens/mainShow.dart';
+
+import 'package:example/screens/main_show.dart';
 import 'package:flutter/foundation.dart'; 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -16,7 +16,7 @@ import 'package:zxing_lib/qrcode.dart' as zxing;
 import 'package:zxing_lib/zxing.dart' as zxing;
 
 // Widgets ของคุณ
-import 'package:example/widgets/MyDrawer.dart';
+import 'package:example/widgets/my_drawer.dart';
 
 class ScanQrcodePage extends StatefulWidget {
   // 1. เพิ่มตัวแปรรับค่า Callback

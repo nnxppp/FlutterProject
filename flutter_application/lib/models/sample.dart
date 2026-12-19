@@ -1,5 +1,5 @@
-﻿// sample.dart
-import 'package:example/models/labSample.dart';
+// sample.dart
+import 'package:example/models/lab_sample.dart';
 
 /// =======================
 /// Simple Sample (à¸ªà¸³à¸«à¸£à¸±à¸š list / search / preview)

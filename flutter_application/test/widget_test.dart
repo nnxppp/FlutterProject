@@ -225,7 +225,7 @@ class _NewSampleScreenState extends State<NewSampleScreen> {
                       ElevatedButton(
                         onPressed: () {
                           // Logic to submit data
-                          print('Submit button pressed!');
+                          debugPrint('Submit button pressed!');
                         },
                         child: const Text('Submit'),
                       ),
@@ -329,7 +329,7 @@ class _NewSampleScreenState extends State<NewSampleScreen> {
   Widget _buildPhotoButton(String text, IconData icon) {
     return OutlinedButton.icon(
       onPressed: () {
-        print('$text button pressed!');
+        debugPrint('$text button pressed!');
         // Logic for taking/picking photo
       },
       icon: Icon(icon),

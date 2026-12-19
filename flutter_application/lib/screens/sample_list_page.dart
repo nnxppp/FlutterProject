@@ -1,9 +1,9 @@
-import 'package:example/screens/mainShow.dart' show MainShowPage;
+import 'package:example/screens/main_show.dart' show MainShowPage;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../widgets/MyDrawer.dart';
+import '../widgets/my_drawer.dart';
 
 import '../models/sample.dart';
 import '../services/sample_service.dart';

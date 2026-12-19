@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:example/models/labSample.dart';
+import 'package:example/models/lab_sample.dart';
 
 class LabInfoDisplay extends StatelessWidget {
   final LabSample lab;

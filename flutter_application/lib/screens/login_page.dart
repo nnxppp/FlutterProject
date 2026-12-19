@@ -43,7 +43,7 @@ class _LoginPageState extends State<LoginPage> {
         'password': _passwordController.text.trim(),
       });
 
-      print('Connecting to: $uri');
+      debugPrint('Connecting to: $uri');
 
       final response = await http
           .post(
@@ -92,7 +92,7 @@ class _LoginPageState extends State<LoginPage> {
     } on TimeoutException {
       _showErrorDialog('หมดเวลาเชื่อมต่อ (เซิร์ฟเวอร์อาจกำลังตื่น กรุณาลองใหม่)');
     } catch (e) {
-      print('Login Error: $e');
+      debugPrint('Login Error: $e');
       _showErrorDialog('เกิดข้อผิดพลาด: $e');
     } finally {
       if (mounted) {

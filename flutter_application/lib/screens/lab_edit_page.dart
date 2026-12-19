@@ -24,7 +24,7 @@ class _LabEditPageState extends State<LabEditPage> {
     _nameController = TextEditingController(text: initialName);
     
     // ลองปริ้นดูค่าที่รับมา
-    print("รับข้อมูลมาแล้ว: ${widget.sample}");
+    debugPrint("รับข้อมูลมาแล้ว: ${widget.sample}");
   }
 
   @override

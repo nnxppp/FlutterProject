@@ -1,4 +1,4 @@
-﻿// ...existing code...
+// ...existing code...
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/sample.dart';
@@ -41,7 +41,7 @@ class SampleCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(color: _green.withOpacity(0.1), borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(color: _green.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(4)),
                     child: Text(sample.sampTitle, style: const TextStyle(color: _green, fontSize: 11, fontWeight: FontWeight.bold)),
                   ),
                   const SizedBox(height: 6),

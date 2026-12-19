@@ -1,4 +1,4 @@
-﻿class LabSample {
+class LabSample {
   /// -------- soil_analysis --------
   double? pH;
   double? organicCarbon;
@@ -8,7 +8,7 @@
   String texture;
 
   /// -------- microbe_analysis --------
-  /// à¹ƒà¸Šà¹‰ List<Map<String,String>> à¹à¸—à¸™ class
+  /// à¹ƒà¸Šà¹‰ `List<Map<String,String>>` à¹à¸—à¸™ class
   List<Map<String, String>> microbeAnalysis;
 
   LabSample({

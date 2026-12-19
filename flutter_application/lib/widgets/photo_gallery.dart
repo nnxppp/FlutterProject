@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 /// à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¸‚à¸­à¸‡à¹à¸•à¹ˆà¸¥à¸°à¸£à¸¹à¸›à¹ƒà¸™à¹à¸à¸¥à¹€à¸¥à¸­à¸£à¸µà¹ˆ
 class GalleryItem {
   /// à¸Šà¸·à¹ˆà¸­à¹„à¸Ÿà¸¥à¹Œà¸£à¸¹à¸›à¸ à¸²à¸ž à¹€à¸Šà¹ˆà¸™ 'IMG_8140.jpg'
-  /// à¸£à¸¹à¸›à¸ˆà¸°à¸–à¸¹à¸à¹‚à¸«à¸¥à¸”à¸ˆà¸²à¸ web/images/<fileName>
+  /// à¸£à¸¹à¸›à¸ˆà¸°à¸–à¸¹à¸à¹‚à¸«à¸¥à¸”à¸ˆà¸²à¸ `web/images/<fileName>`
   final String fileName;
   final String? caption;
 
@@ -199,7 +199,7 @@ class _GalleryThumbnailState extends State<_GalleryThumbnail> {
             ],
           ),
           transform: _isHovering
-              ? (Matrix4.identity()..scale(1.05))
+              ? (Matrix4.identity()..scaleByDouble(1.05, 1.05, 1.05, 1.0))
               : Matrix4.identity(),
           transformAlignment: Alignment.center,
           child: ClipRRect(

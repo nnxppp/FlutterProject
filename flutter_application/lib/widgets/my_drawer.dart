@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // Import หน้าเนื้อหาที่จะแสดง
 import 'package:example/screens/sample_list_page.dart';
 import 'package:example/screens/scan_qrcode_page.dart';
-import 'package:example/screens/login_page.dart';
+
 import 'package:example/screens/home_page.dart';
 
 class MyDrawer extends StatelessWidget {

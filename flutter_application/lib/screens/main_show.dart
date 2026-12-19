@@ -1,12 +1,12 @@
 import 'dart:math' as math;
-import 'package:example/models/labSample.dart';
-import 'package:example/screens/labForm.dart';
-import 'package:example/screens/labShow.dart';
+import 'package:example/models/lab_sample.dart';
+import 'package:example/screens/lab_form.dart';
+import 'package:example/screens/lab_show.dart';
 import 'package:example/screens/report_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:example/providers/showSample_providers.dart';
+import 'package:example/providers/show_sample_providers.dart';
 
 class MainShowPage extends StatefulWidget {
   final String sampName;

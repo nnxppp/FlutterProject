@@ -1,10 +1,10 @@
 
 import 'package:example/providers/sample_provider.dart';
-import 'package:example/providers/showSample_providers.dart';
+import 'package:example/providers/show_sample_providers.dart';
 import 'package:example/screens/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:example/screens/login_page.dart';
+
 import 'package:provider/provider.dart';
 
 void main() async {

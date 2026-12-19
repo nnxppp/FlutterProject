@@ -30,7 +30,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     try {
       final uri = Uri.parse('https://mccc-api.onrender.com/forgot-password');
       
-      print('Sending reset request to: $uri');
+      debugPrint('Sending reset request to: $uri');
 
       final res = await http.post(
         uri,

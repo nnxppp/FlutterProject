@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:example/services/sample_service.dart';
 import 'package:example/models/sample.dart';
 
@@ -22,7 +22,7 @@ class ShowsampleProviders with ChangeNotifier {
             .toList();
       }
     } catch (e) {
-      print("Error loading samples: $e");
+      debugPrint("Error loading samples: $e");
       sampleList = [];
     } finally {
       loading = false;

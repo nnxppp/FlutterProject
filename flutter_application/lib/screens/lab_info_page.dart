@@ -1,7 +1,7 @@
 
-import 'package:example/models/labSample.dart';
-import 'package:example/screens/labShow.dart';
-import 'package:example/screens/labForm.dart';
+import 'package:example/models/lab_sample.dart';
+import 'package:example/screens/lab_show.dart';
+import 'package:example/screens/lab_form.dart';
 import 'package:flutter/material.dart';
 
 class LabDetailPage extends StatefulWidget {

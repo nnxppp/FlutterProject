@@ -5,7 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 // Import Model
-import 'package:example/models/labSample.dart';
+import 'package:example/models/lab_sample.dart';
 
 class ReportScreen extends StatelessWidget {
   final dynamic sampleData;
